@@ -233,7 +233,11 @@ public final class Happenings {
             case "summon_friends" -> { for (ServerPlayerEntity f : friends(p)) move(f, world, p.getEntityPos()); }
             case "summon_to_wisher" -> { ServerPlayerEntity f = friend(p); if (f != null) move(p, f.getEntityWorld(), f.getEntityPos()); }
             case "to_spawn" -> goHome(p, true);
-            case "go" -> go(p, r.thing(), r.into(), r.wish(), wish);
+            case "go" -> {
+                // "Tyler was next to me" brings Tyler to whoever wished it.
+                if (!r.thing().equals("wisher")) go(p, r.thing(), r.into(), r.wish(), wish);
+                else if (wisher != null && wisher != p) move(p, wisher.getEntityWorld(), wisher.getEntityPos());
+            }
             case "find" -> find(p, r.thing());
             case "take" -> {
                 ItemStack s = random(p);

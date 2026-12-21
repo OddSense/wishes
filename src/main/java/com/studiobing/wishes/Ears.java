@@ -36,8 +36,9 @@ public final class Ears {
         WhisperJNI.setLibraryLogger(null);
         whisper = new WhisperJNI();
         WhisperContextParams how = new WhisperContextParams();
-        // The graphics chip is busy drawing the game and reading wishes, and there this waits in line behind both.
-        how.useGPU = false;
+        // The graphics chip. A busy processor makes it ten times slower or worse: hosting a world for friends took 12 to 16
+        // seconds a sentence there (2026-12-21). Its sound length has to be a multiple of 8 on the graphics chip, see hear().
+        how.useGPU = true;
         model = whisper.init(file, how);
         if (model == null) throw new IllegalStateException("The speech model couldn't be read");
         // Like the brain: let go of it before the game's process ends, or the Mac graphics code crashes on the way out.
@@ -146,8 +147,13 @@ public final class Ears {
     /** What was understood of it. {@code wish} is null if there was none, {@code open} is a wish that has only begun. */
     public record Answer(int sentence, long spoke, String wish, boolean open, int patience) {}
 
+    /** How long the last sentence took to understand, in milliseconds, for the log. */
+    public static volatile long took;
+
     public static Answer understand(Sound sound) {
+        long start = System.nanoTime();
         String said = hear(sound.data), wish = wish(said);
+        took = (System.nanoTime() - start) / 1_000_000;
         return new Answer(sound.sentence, sound.spoke, wish, wish == null && isOpen(said), wish == null ? 0 : patience(wish));
     }
 

@@ -110,16 +110,13 @@ public final class Wishes implements ModInitializer {
         // --- Listening ---
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playC2S().register(Heard.ID, Heard.CODEC);
         net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(Heard.ID, (heard, context) -> {
-            // Said out loud and typed are the same thing from here on: it shows in chat, and the listeners below hear it there.
             ServerPlayerEntity p = context.player();
             String text = net.minecraft.util.StringHelper.stripInvalidChars(heard.text()).strip();
             if (!Wish.isIn(text) || RESTED.getOrDefault(p.getUuid(), 0L) > System.currentTimeMillis()) return;
-            if (!heard.show()) {
-                heard(p, text);
-                return;
-            }
-            context.server().getPlayerManager().broadcast(net.minecraft.network.message.SignedMessage.ofUnsigned(p.getUuid(), text), p,
-                    net.minecraft.network.message.MessageType.params(net.minecraft.network.message.MessageType.CHAT, p));
+            // It looks like their chat but goes out as a server message. Player chat has to be signed by the player's own
+            // game, and everybody else's game shows "Chat validation error" for one that isn't.
+            if (heard.show() && !Rules.has(p, "muted")) context.server().getPlayerManager().broadcast(Text.translatable("chat.type.text", p.getDisplayName(), Text.literal(text)), false);
+            heard(p, text);
         });
         ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) -> {
             String text = message.getContent().getString();

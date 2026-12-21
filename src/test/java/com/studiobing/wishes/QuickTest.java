@@ -30,7 +30,7 @@ class QuickTest {
             {"I wish I could fly", "always W fly"}, {"I wish my friends could fly", "always F fly"}, {"I wish I was invisible", "always W invisible"}, {"I wish I was faster", "always W speed x2.2"}, {"I wish I was tiny", "always W size x0.4"},
             {"I wish I exploded", "now W explode x4"}, {"I wish I died", "now W kill"}, {"I wish my friend died", "now F kill"}, {"I wish I was immortal", "always W immortal"}, {"I wish I could breathe underwater", "always W gills"},
             {"I wish I never got hungry", "always W no_hunger"}, {"I wish it was day", "always E time_day"}, {"I wish it was night", "always E time_night"}, {"I wish it would stop raining", "always E clear"},
-            {"I wish I was in the nether", "now W go the_nether"}, {"I wish I was home", "now W go home"}, {"I wish we were in the nether", "now E go the_nether"}, {"I wish the ender dragon died", "always E mob_slain ender_dragon"}};
+            {"I wish I was in the nether", "now W go the_nether"}, {"I wish Tyler was in the nether", "now T go the_nether"}, {"I wish I was home", "now W go home"}, {"I wish we were in the nether", "now E go the_nether"}, {"I wish the ender dragon died", "always E mob_slain ender_dragon"}};
 
     /** Not plain enough: the AI or the word-for-word reader has to see these. */
     static final List<String> NOT_QUICK = List.of("I wish I had a light", "I wish I had a house", "I wish I had a girlfriend", "I wish I had more time", "I wish I had a break", "I wish I had some help", "I wish I had won", "I wish I had a brain",
@@ -71,6 +71,15 @@ class QuickTest {
                 String got = (String) outcome.invoke(null, w);
                 if (!(w.kind().equals(r[1]) || got.contains(r[1]) || r[1].equals("UNDO") && got.startsWith("UNDO"))) problems.add(r[0] + " -> " + got + " [" + w.kind() + "], wanted " + r[1]);
             }
+        }
+        // Wishes that move somebody else: the AI says they're about the wisher.
+        String[][] moves = {{"I wish Tyler was next to me", "teleport", "now T go wisher"}, {"I wish Tyler was with me", "friends_behave", "now T go wisher"}, {"I wish Tyler was here", "something_else", "now T go wisher"},
+                {"I wish Tyler was in the nether", "teleport", "now T go the_nether"}, {"I wish Tyler was in the end", "teleport", "now T go the_end"}, {"I wish my friend Tyler was right next to me", "teleport", "now T go wisher"},
+                {"I wish I was next to Tyler", "teleport", null}, {"I wish Tyler was in love with me", "love", null}, {"I wish Tyler was nice to me", "friends_behave", null}, {"I wish Tyler was in danger", "something_else", null},
+                {"I wish Tyler's house was here", "teleport", null}, {"I wish Tyler was a cow", "become_mob", null}};
+        for (String[] m : moves) {
+            String got = Granter.moved(new Wish(m[0], m[1], "", "", 0, "me", List.of()));
+            if (!java.util.Objects.equals(got, m[2])) problems.add(m[0] + " moves " + got + ", wanted " + m[2]);
         }
         System.out.println("@@ " + taken + " of " + all + " AI test wishes read without the AI, " + problems.size() + " problems");
         problems.forEach(p -> System.out.println("@@ QUICK " + p));

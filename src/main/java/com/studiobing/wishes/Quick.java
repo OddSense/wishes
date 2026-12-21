@@ -107,14 +107,14 @@ final class Quick {
                 boolean ground = thing.matches("everything|ground|floor|world|the (?:ground|floor|world)");
                 if ((ground || Things.named(thing) != null) && Things.block(into) != null) return as(text, "change_block", into, Things.block(into), "me");
             }
-            return null;
+            if (who == null) return null;
         }
         m = THERE.matcher(t);
         if (!m.matches()) return null;
         String to = m.group("home") != null ? "home" : m.group("thing");
         // "My friend's house" is somewhere the reader can't find.
         if (to.contains("'")) return null;
-        return to.matches("friends?|home|base|house") || Things.place(to) != null || t.contains("teleported") && Things.mob(to) != null ? as(text, "teleport", to, "", who) : null;
+        return to.matches("home|base|house") || to.matches("friends?") && !who.equals("another_player") || Things.place(to) != null || t.contains("teleported") && Things.mob(to) != null ? as(text, "teleport", to, "", who) : null;
     }
 
     /** A word for an item that means something else just as often: "luck", "the flu", "the end". */

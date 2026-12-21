@@ -177,7 +177,7 @@ public final class Mic implements ClientModInitializer {
     }
 
     private static void send(String wish, int ago) {
-        Wishes.LOG.info("Heard \"{}\", {} ms after the last word", wish, ago);
+        Wishes.LOG.info("Heard \"{}\", {} ms after the last word (understood in {} ms)", wish, ago, Ears.took);
         MinecraftClient client = MinecraftClient.getInstance();
         client.execute(() -> {
             if (client.player != null && ClientPlayNetworking.canSend(Heard.ID)) ClientPlayNetworking.send(new Heard(wish.length() > 256 ? wish.substring(0, 256) : wish, settings.chat));

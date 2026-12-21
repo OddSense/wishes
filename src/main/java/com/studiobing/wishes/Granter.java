@@ -238,6 +238,25 @@ public final class Granter {
         return out;
     }
 
+    private static final java.util.regex.Pattern MOVES = java.util.regex.Pattern.compile("^(?:my friend )?" + Names.SOMEBODY + " (?:was|were|is|would be|could be|got|gets|went|goes|ended up|teleported|appeared|came|fell|landed|lived|spawned|respawned)\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
+    /** Right after the name: "Tyler was in love with me" isn't about where Tyler is. */
+    private static final java.util.regex.Pattern TO_ME = java.util.regex.Pattern.compile("^(?:my friend )?" + Names.SOMEBODY + " (?:was|were|is|would be|could be|got|went|came|teleported|appeared|spawned)(?: (?:right|always|just|teleported|back|instantly|suddenly))* (?:(?:next to|with|near|beside|by|close to|in front of|behind|on top of|to) (?:me|us)|(?:right )?here|at my (?:side|house|base))\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /**
+     * "I wish Tyler was in the Nether" moves Tyler, and "Tyler was next to me" brings Tyler over. The AI often says it's
+     * about the wisher, and then the wrong player moved. Null for anything else.
+     */
+    static String moved(Wish w) {
+        if (!w.rules().isEmpty()) return null;
+        String plain = w.said() != null ? w.said().plain() : w.text();
+        String rest = new Wish(plain, "", "", "", 0, "me", List.of()).rest();
+        if (!MOVES.matcher(rest).find()) return null;
+        if (TO_ME.matcher(rest).find() && java.util.Set.of("teleport", "friends_behave", "love", "something_else").contains(w.kind())) return "now T go wisher";
+        if (!w.kind().equals("teleport")) return null;
+        String to = place(w);
+        return to == null || to.equals("friend") ? null : "now T go " + to;
+    }
+
     /** Runs on the server thread once the wish has been read. */
     public static void fulfil(MinecraftServer server, UUID wisherId, Wish said) {
         ServerPlayerEntity wisher = server.getPlayerManager().getPlayer(wisherId);
@@ -258,6 +277,9 @@ public final class Granter {
 
         // So is "this block", if they aren't looking at one.
         if (read.rules().size() == 1 && read.rules().getFirst().matches(".* infested \\S+>@\\w+")) read = read.with(List.of(read.rules().getFirst().replaceFirst("@\\w+$", Infest.spot(wisher, read.rules().getFirst().endsWith("@look")))));
+
+        String moved = moved(read);
+        if (moved != null && named != null) read = new Wish(read.text(), "teleport", read.thing(), read.closest(), 0, "another_player", read.finePrint(), List.of(moved), read.said());
 
         boolean exact = !read.rules().isEmpty();
         List<Integer> back = exact ? List.of() : Undo.wanted(state, read);
