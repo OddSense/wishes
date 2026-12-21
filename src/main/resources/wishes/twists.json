@@ -1,0 +1,2211 @@
+[
+ {
+  "for": "get_item",
+  "flags": [
+   "cheap"
+  ],
+  "say": "That's all there is now",
+  "do": [
+   "always W drops_only {item}"
+  ]
+ },
+ {
+  "for": "get_item",
+  "flags": [],
+  "say": "Every monster wants {items} now",
+  "do": [
+   "always E coveted {item}"
+  ]
+ },
+ {
+  "for": "get_item",
+  "flags": [],
+  "say": "{Items} hatch now",
+  "do": [
+   "pickup E spawn {monster}>{item} x1"
+  ]
+ },
+ {
+  "for": "get_item",
+  "flags": [
+   "free"
+  ],
+  "say": "Those were the last {items}",
+  "do": [
+   "always F item_becomes {item}>{junk}"
+  ]
+ },
+ {
+  "for": "get_item",
+  "flags": [
+   "cheap"
+  ],
+  "say": "It won't stop",
+  "do": [
+   "{action} W give {item} x4"
+  ]
+ },
+ {
+  "for": "get_item",
+  "flags": [
+   "stolen",
+   "free"
+  ],
+  "say": "Paid for by {friend}",
+  "do": [
+   "now R take_best",
+   "minute R take"
+  ]
+ },
+ {
+  "for": "get_item",
+  "flags": [],
+  "say": "The last owner wants it back",
+  "do": [
+   "night W spawn {monster} x3"
+  ]
+ },
+ {
+  "for": "get_item",
+  "flags": [
+   "food"
+  ],
+  "say": "The only thing on the menu",
+  "do": [
+   "always W only_eat {item}"
+  ]
+ },
+ {
+  "for": "get_item",
+  "flags": [
+   "cube",
+   "cheap"
+  ],
+  "say": "Plenty to go around",
+  "do": [
+   "always E block_becomes {common}>{item}"
+  ]
+ },
+ {
+  "for": "get_item",
+  "flags": [],
+  "say": "It only looks light",
+  "do": [
+   "always W speed x0.6",
+   "always W jump x0.6"
+  ]
+ },
+ {
+  "for": "get_item",
+  "flags": [],
+  "say": "Paid for in hearts",
+  "do": [
+   "always W hearts x0.5"
+  ]
+ },
+ {
+  "for": "get_item",
+  "flags": [],
+  "say": "It was only a loan",
+  "do": [
+   "minute W take"
+  ]
+ },
+ {
+  "for": "get_item",
+  "flags": [],
+  "say": "Somebody else was holding it",
+  "do": [
+   "night W spawn vindicator x3"
+  ]
+ },
+ {
+  "for": "get_animal",
+  "flags": [],
+  "say": "It was pregnant",
+  "do": [
+   "{action} W spawn {mob} x1"
+  ]
+ },
+ {
+  "for": "get_animal",
+  "flags": [],
+  "say": "Fully grown",
+  "do": [
+   "always E mob_size {mob} x4"
+  ]
+ },
+ {
+  "for": "get_animal",
+  "flags": [],
+  "say": "It invited friends",
+  "do": [
+   "always E mob_becomes {animal}>{mob}"
+  ]
+ },
+ {
+  "for": "get_animal",
+  "flags": [],
+  "say": "Very protective",
+  "do": [
+   "always F mob_hostile {mob}"
+  ]
+ },
+ {
+  "for": "get_animal",
+  "flags": [],
+  "say": "Best not to pet it",
+  "do": [
+   "always E mob_explodes {mob}"
+  ]
+ },
+ {
+  "for": "get_building",
+  "flags": [],
+  "say": "The last owners come home at night",
+  "do": [
+   "night W spawn {monster} x5"
+  ]
+ },
+ {
+  "for": "get_building",
+  "flags": [],
+  "say": "Rent is due every minute",
+  "do": [
+   "minute W take"
+  ]
+ },
+ {
+  "for": "get_building",
+  "flags": [],
+  "say": "Nobody wakes up in there",
+  "do": [
+   "sleep E scatter x200"
+  ]
+ },
+ {
+  "for": "get_building",
+  "flags": [],
+  "say": "It came with a family",
+  "do": [
+   "open E spawn vindicator x1"
+  ]
+ },
+ {
+  "for": "get_building",
+  "flags": [],
+  "say": "Too haunted to sleep in",
+  "do": [
+   "always E no_sleep",
+   "night W spawn vex x3"
+  ]
+ },
+ {
+  "for": "get_xp",
+  "flags": [],
+  "say": "Plenty more to learn from",
+  "do": [
+   "kill E respawn_bigger"
+  ]
+ },
+ {
+  "for": "get_xp",
+  "flags": [],
+  "say": "Worth a lot of XP now",
+  "do": [
+   "always W hunted"
+  ]
+ },
+ {
+  "for": "get_xp",
+  "flags": [],
+  "say": "All that knowledge is heavy",
+  "do": [
+   "now W grow x1.6",
+   "always W speed x0.7"
+  ]
+ },
+ {
+  "for": "get_xp",
+  "flags": [],
+  "say": "Talking uses it up",
+  "do": [
+   "chat W lose_xp x3"
+  ]
+ },
+ {
+  "for": "more_wishes",
+  "flags": [],
+  "say": "Everything counts as a wish now",
+  "do": [
+   "always W all_wishes"
+  ]
+ },
+ {
+  "for": "more_wishes",
+  "flags": [],
+  "say": "Friends make them now",
+  "do": [
+   "always F all_wishes"
+  ]
+ },
+ {
+  "for": "more_wishes",
+  "flags": [],
+  "say": "Every word costs something",
+  "do": [
+   "chat W take"
+  ]
+ },
+ {
+  "for": "undo",
+  "flags": [],
+  "say": "That's {friend}'s problem now",
+  "do": [
+   "now R pass_on"
+  ]
+ },
+ {
+  "for": "undo",
+  "flags": [],
+  "say": "Back to the beginning",
+  "do": [
+   "now E to_spawn"
+  ]
+ },
+ {
+  "for": "undo",
+  "flags": [],
+  "say": "Let go of everything",
+  "do": [
+   "now W drop_all"
+  ]
+ },
+ {
+  "for": "undo",
+  "flags": [],
+  "say": "It kept some XP",
+  "do": [
+   "now W lose_xp x5"
+  ]
+ },
+ {
+  "for": "undo",
+  "flags": [],
+  "say": "Woke up somewhere else",
+  "do": [
+   "now W scatter x300"
+  ]
+ },
+ {
+  "for": "remove_mob",
+  "flags": [],
+  "say": "The {animals} took the job",
+  "do": [
+   "always E mob_acts_like {animal}>{mob}"
+  ]
+ },
+ {
+  "for": "remove_mob",
+  "flags": [],
+  "say": "There must always be a {mob}",
+  "do": [
+   "always W acts_like {mob}"
+  ]
+ },
+ {
+  "for": "remove_mob",
+  "flags": [],
+  "say": "Nothing was keeping the {monsters} small",
+  "do": [
+   "always E mob_size {monster} x2",
+   "always E mob_speed {monster} x1.5"
+  ]
+ },
+ {
+  "for": "remove_mob",
+  "flags": [],
+  "say": "They're all {monsters} now",
+  "do": [
+   "always E mob_becomes {mob}>{monster}"
+  ]
+ },
+ {
+  "for": "remove_mob",
+  "flags": [
+   "instead"
+  ],
+  "say": "Nobody will ever see one again",
+  "do": [
+   "always E mob_invisible {mob}"
+  ]
+ },
+ {
+  "for": "remove_block",
+  "flags": [],
+  "say": "It was holding the rest together",
+  "do": [
+   "always E block_becomes {common}>air"
+  ]
+ },
+ {
+  "for": "remove_block",
+  "flags": [
+   "cheap",
+   "item"
+  ],
+  "say": "The {blocks} needed somewhere to go",
+  "do": [
+   "now W fill {block}"
+  ]
+ },
+ {
+  "for": "remove_block",
+  "flags": [
+   "cheap",
+   "item"
+  ],
+  "say": "It's raining {blocks} now",
+  "do": [
+   "minute E pour {block}>20 x24"
+  ]
+ },
+ {
+  "for": "remove_block",
+  "flags": [],
+  "say": "Everything living in it moved out",
+  "do": [
+   "mine E spawn silverfish x1"
+  ]
+ },
+ {
+  "for": "remove_place",
+  "flags": [],
+  "say": "Everything in there moved here",
+  "do": [
+   "night E spawn {place_mob} x3"
+  ]
+ },
+ {
+  "for": "remove_place",
+  "flags": [],
+  "say": "The {animals} came from there",
+  "do": [
+   "always E mob_becomes {animal}>{place_mob}"
+  ]
+ },
+ {
+  "for": "player_dies",
+  "flags": [],
+  "say": "Death has the address now",
+  "do": [
+   "always W hunted"
+  ]
+ },
+ {
+  "for": "player_dies",
+  "flags": [],
+  "say": "{friend} knows who did it",
+  "do": [
+   "always T damage x2",
+   "minute T summon_to_wisher"
+  ]
+ },
+ {
+  "for": "for_friend",
+  "flags": [],
+  "say": "Fair is fair",
+  "do": [
+   "now W copy"
+  ]
+ },
+ {
+  "for": "for_friend",
+  "flags": [],
+  "say": "{friend} knows who did it",
+  "do": [
+   "minute T summon_to_wisher",
+   "always T damage x2"
+  ]
+ },
+ {
+  "for": "for_friend",
+  "flags": [],
+  "say": "{friend} gets the next wish",
+  "do": [
+   "always T all_wishes"
+  ]
+ },
+ {
+  "for": "for_friend",
+  "flags": [],
+  "say": "It had to come from somewhere",
+  "do": [
+   "always W hearts x0.5"
+  ]
+ },
+ {
+  "for": "for_friend",
+  "flags": [],
+  "say": "They come as a pair now",
+  "do": [
+   "minute E swap"
+  ]
+ },
+ {
+  "for": "player_dies",
+  "flags": [],
+  "say": "Now everyone feels it",
+  "do": [
+   "always E link_damage"
+  ]
+ },
+ {
+  "for": "player_dies",
+  "flags": [
+   "friend"
+  ],
+  "say": "Still around, just harder to see",
+  "do": [
+   "always T invisible",
+   "always T damage x2"
+  ]
+ },
+ {
+  "for": "player_dies",
+  "flags": [],
+  "say": "Came back to say thanks",
+  "do": [
+   "minute T summon_to_wisher"
+  ]
+ },
+ {
+  "for": "kill_boss",
+  "flags": [],
+  "say": "Everyone dies in one hit now",
+  "do": [
+   "always E hearts x0.05"
+  ]
+ },
+ {
+  "for": "kill_boss",
+  "flags": [],
+  "say": "The {animals} are the boss now",
+  "do": [
+   "always E mob_health {animal} x20",
+   "always E mob_hostile {animal}"
+  ]
+ },
+ {
+  "for": "kill_boss",
+  "flags": [],
+  "say": "Here it comes",
+  "do": [
+   "now W spawn {mob} x1"
+  ]
+ },
+ {
+  "for": "kill_boss",
+  "flags": [],
+  "say": "All that health went somewhere",
+  "do": [
+   "always E mob_health all x4"
+  ]
+ },
+ {
+  "for": "never_die",
+  "flags": [],
+  "say": "Nothing dies anymore",
+  "do": [
+   "always E mob_immortal all"
+  ]
+ },
+ {
+  "for": "never_die",
+  "flags": [],
+  "say": "There's just less left each time",
+  "do": [
+   "death W shrink x0.8"
+  ]
+ },
+ {
+  "for": "never_die",
+  "flags": [],
+  "say": "Somebody still has to",
+  "do": [
+   "death W kill_friend",
+   "death W drop_all"
+  ]
+ },
+ {
+  "for": "never_die",
+  "flags": [],
+  "say": "Death keeps missing",
+  "do": [
+   "death W scatter x300"
+  ]
+ },
+ {
+  "for": "never_die",
+  "flags": [],
+  "say": "Everything wants to try",
+  "do": [
+   "always W hunted"
+  ]
+ },
+ {
+  "for": "more_health",
+  "flags": [],
+  "say": "The donors want them back",
+  "do": [
+   "always F hearts x0.3",
+   "night W spawn {monster} x4"
+  ]
+ },
+ {
+  "for": "more_health",
+  "flags": [],
+  "say": "They had to fit somewhere",
+  "do": [
+   "always W size x2.5"
+  ]
+ },
+ {
+  "for": "more_health",
+  "flags": [],
+  "say": "Heavy hearted",
+  "do": [
+   "always W speed x0.55"
+  ]
+ },
+ {
+  "for": "more_health",
+  "flags": [],
+  "say": "Hearts for everything",
+  "do": [
+   "always E mob_health all x3"
+  ]
+ },
+ {
+  "for": "never_hungry",
+  "flags": [],
+  "say": "No mouth, no hunger",
+  "do": [
+   "always W cant_eat"
+  ]
+ },
+ {
+  "for": "never_hungry",
+  "flags": [],
+  "say": "The {animals} are hungry instead",
+  "do": [
+   "always E mob_hostile {animal}"
+  ]
+ },
+ {
+  "for": "never_hungry",
+  "flags": [],
+  "say": "Friends are hungry enough for two",
+  "do": [
+   "always F hungry x8",
+   "minute F rob"
+  ]
+ },
+ {
+  "for": "never_hungry",
+  "flags": [],
+  "say": "Running on empty",
+  "do": [
+   "always W damage x0.4"
+  ]
+ },
+ {
+  "for": "fly",
+  "flags": [],
+  "say": "The ground holds a grudge",
+  "do": [
+   "always W ground_hurts"
+  ]
+ },
+ {
+  "for": "fly",
+  "flags": [],
+  "say": "Light as a feather",
+  "do": [
+   "always W hearts x0.3"
+  ]
+ },
+ {
+  "for": "fly",
+  "flags": [],
+  "say": "Wings can't hold anything",
+  "do": [
+   "jump W drop_hand"
+  ]
+ },
+ {
+  "for": "fly",
+  "flags": [],
+  "say": "The sky was already taken",
+  "do": [
+   "night E spawn phantom x4"
+  ]
+ },
+ {
+  "for": "fly",
+  "flags": [],
+  "say": "Too close to the sun",
+  "do": [
+   "always W sun_burns"
+  ]
+ },
+ {
+  "for": "no_fall_damage",
+  "flags": [],
+  "say": "The ground gives it right back",
+  "do": [
+   "land W launch x1.5"
+  ]
+ },
+ {
+  "for": "no_fall_damage",
+  "flags": [
+   "free"
+  ],
+  "say": "{friend} feels it instead",
+  "do": [
+   "land W hurt_friend x6"
+  ]
+ },
+ {
+  "for": "no_fall_damage",
+  "flags": [],
+  "say": "Falling got faster",
+  "do": [
+   "always W gravity x4"
+  ]
+ },
+ {
+  "for": "no_fall_damage",
+  "flags": [],
+  "say": "The ground isn't as lucky",
+  "do": [
+   "land W explode x3"
+  ]
+ },
+ {
+  "for": "breathe_water",
+  "flags": [],
+  "say": "Air is the problem now",
+  "do": [
+   "always W fish"
+  ]
+ },
+ {
+  "for": "breathe_water",
+  "flags": [],
+  "say": "The {animals} wanted in too",
+  "do": [
+   "always E mob_becomes {animal}>drowned"
+  ]
+ },
+ {
+  "for": "breathe_water",
+  "flags": [],
+  "say": "Breathing it was never the problem",
+  "do": [
+   "always W water_burns"
+  ]
+ },
+ {
+  "for": "fireproof",
+  "flags": [],
+  "say": "Water does it now",
+  "do": [
+   "always W water_burns"
+  ]
+ },
+ {
+  "for": "fireproof",
+  "flags": [],
+  "say": "Still on fire",
+  "do": [
+   "always W fire_steps"
+  ]
+ },
+ {
+  "for": "fireproof",
+  "flags": [],
+  "say": "Now it comes from the sky",
+  "do": [
+   "minute W lightning"
+  ]
+ },
+ {
+  "for": "fireproof",
+  "flags": [],
+  "say": "It moved on to friends",
+  "do": [
+   "always F sun_burns"
+  ]
+ },
+ {
+  "for": "fast",
+  "flags": [],
+  "say": "So is everything else",
+  "do": [
+   "always E mob_speed all x2"
+  ]
+ },
+ {
+  "for": "fast",
+  "flags": [],
+  "say": "Burns a lot of fuel",
+  "do": [
+   "always W hungry x10"
+  ]
+ },
+ {
+  "for": "fast",
+  "flags": [],
+  "say": "Wearing down with every step",
+  "do": [
+   "walk W shrink x0.99"
+  ]
+ },
+ {
+  "for": "fast",
+  "flags": [],
+  "say": "Something to run from",
+  "do": [
+   "always W hunted"
+  ]
+ },
+ {
+  "for": "fast",
+  "flags": [],
+  "say": "That's just friction",
+  "do": [
+   "always W fire_steps"
+  ]
+ },
+ {
+  "for": "strong",
+  "flags": [],
+  "say": "So does everything that dies",
+  "do": [
+   "kill E respawn_bigger"
+  ]
+ },
+ {
+  "for": "strong",
+  "flags": [],
+  "say": "Nothing survives that grip",
+  "do": [
+   "always W fragile_tools"
+  ]
+ },
+ {
+  "for": "strong",
+  "flags": [],
+  "say": "No holding back",
+  "do": [
+   "attack W explode x2.5"
+  ]
+ },
+ {
+  "for": "strong",
+  "flags": [],
+  "say": "Too strong for doors",
+  "do": [
+   "always W breaks_used"
+  ]
+ },
+ {
+  "for": "mine_fast",
+  "flags": [],
+  "say": "Everything breaks now",
+  "do": [
+   "always W floor_breaks"
+  ]
+ },
+ {
+  "for": "mine_fast",
+  "flags": [],
+  "say": "Woke something up",
+  "do": [
+   "mine W spawn {monster} x1"
+  ]
+ },
+ {
+  "for": "mine_fast",
+  "flags": [],
+  "say": "The pickaxes break faster too",
+  "do": [
+   "always W fragile_tools"
+  ]
+ },
+ {
+  "for": "mine_fast",
+  "flags": [],
+  "say": "Quick work, cheap parts",
+  "do": [
+   "always W drops_only {junk}"
+  ]
+ },
+ {
+  "for": "jump_high",
+  "flags": [],
+  "say": "Watch the landing",
+  "do": [
+   "land W explode x2"
+  ]
+ },
+ {
+  "for": "jump_high",
+  "flags": [],
+  "say": "No stopping now",
+  "do": [
+   "land W launch x1.2"
+  ]
+ },
+ {
+  "for": "jump_high",
+  "flags": [],
+  "say": "Friends come along",
+  "do": [
+   "jump W launch_friends x1.2"
+  ]
+ },
+ {
+  "for": "jump_high",
+  "flags": [],
+  "say": "Friends gave theirs up",
+  "do": [
+   "always F jump x0.3"
+  ]
+ },
+ {
+  "for": "bigger",
+  "flags": [],
+  "say": "Still growing",
+  "do": [
+   "eat W grow x1.12"
+  ]
+ },
+ {
+  "for": "bigger",
+  "flags": [],
+  "say": "So is everything else",
+  "do": [
+   "always E mob_size all x2"
+  ]
+ },
+ {
+  "for": "bigger",
+  "flags": [],
+  "say": "Friends gave theirs up",
+  "do": [
+   "always F size x0.4"
+  ]
+ },
+ {
+  "for": "bigger",
+  "flags": [],
+  "say": "Too heavy for the floor",
+  "do": [
+   "always W floor_breaks"
+  ]
+ },
+ {
+  "for": "smaller",
+  "flags": [],
+  "say": "Still shrinking",
+  "do": [
+   "hurt W shrink x0.92"
+  ]
+ },
+ {
+  "for": "smaller",
+  "flags": [],
+  "say": "Everything else looks huge",
+  "do": [
+   "always E mob_size all x2.5"
+  ]
+ },
+ {
+  "for": "smaller",
+  "flags": [],
+  "say": "The hearts shrank too",
+  "do": [
+   "always W hearts x0.3"
+  ]
+ },
+ {
+  "for": "smaller",
+  "flags": [],
+  "say": "Friends got the rest",
+  "do": [
+   "always F size x2.5"
+  ]
+ },
+ {
+  "for": "invisible",
+  "flags": [],
+  "say": "So is everything else",
+  "do": [
+   "always E mob_invisible all"
+  ]
+ },
+ {
+  "for": "invisible",
+  "flags": [],
+  "say": "Gone from chat too",
+  "do": [
+   "always W muted"
+  ]
+ },
+ {
+  "for": "invisible",
+  "flags": [],
+  "say": "Invisible eyes don't work",
+  "do": [
+   "always W blind_dark",
+   "always W blind_day"
+  ]
+ },
+ {
+  "for": "invisible",
+  "flags": [],
+  "say": "Somebody has to be seen",
+  "do": [
+   "always F glowing",
+   "always F hunted"
+  ]
+ },
+ {
+  "for": "see_dark",
+  "flags": [],
+  "say": "The dark sees back",
+  "do": [
+   "always W hunted"
+  ]
+ },
+ {
+  "for": "see_dark",
+  "flags": [],
+  "say": "Too bright out here",
+  "do": [
+   "always W blind_day"
+  ]
+ },
+ {
+  "for": "see_dark",
+  "flags": [],
+  "say": "Friends gave theirs up",
+  "do": [
+   "always F blind_dark"
+  ]
+ },
+ {
+  "for": "lucky",
+  "flags": [],
+  "say": "Lightning is luck too",
+  "do": [
+   "minute W lightning"
+  ]
+ },
+ {
+  "for": "lucky",
+  "flags": [],
+  "say": "Every chest is a surprise",
+  "do": [
+   "open E spawn {monster} x1"
+  ]
+ },
+ {
+  "for": "lucky",
+  "flags": [],
+  "say": "All of friends' luck",
+  "do": [
+   "always F drops_none",
+   "minute F rob"
+  ]
+ },
+ {
+  "for": "lucky",
+  "flags": [],
+  "say": "Things keep turning up",
+  "do": [
+   "minute W anvil"
+  ]
+ },
+ {
+  "for": "always_day",
+  "flags": [],
+  "say": "The night shift works days now",
+  "do": [
+   "minute E spawn {monster} x3",
+   "always E mob_sunproof"
+  ]
+ },
+ {
+  "for": "always_day",
+  "flags": [],
+  "say": "Somebody left the sun on",
+  "do": [
+   "always E sun_burns"
+  ]
+ },
+ {
+  "for": "always_day",
+  "flags": [],
+  "say": "Dried everything up",
+  "do": [
+   "always E block_becomes water>air"
+  ]
+ },
+ {
+  "for": "always_day",
+  "flags": [],
+  "say": "No more bedtime",
+  "do": [
+   "always E no_sleep",
+   "minute W spawn phantom x1"
+  ]
+ },
+ {
+  "for": "always_night",
+  "flags": [],
+  "say": "Beds hate the dark",
+  "do": [
+   "sleep E explode x4"
+  ]
+ },
+ {
+  "for": "always_night",
+  "flags": [],
+  "say": "They grow in the dark",
+  "do": [
+   "always E mob_size all x1.8"
+  ]
+ },
+ {
+  "for": "always_night",
+  "flags": [],
+  "say": "Friends can't see a thing",
+  "do": [
+   "always F blind_dark"
+  ]
+ },
+ {
+  "for": "always_night",
+  "flags": [],
+  "say": "The {animals} came out",
+  "do": [
+   "always E mob_hostile {animal}"
+  ]
+ },
+ {
+  "for": "no_rain",
+  "flags": [],
+  "say": "Took the rest of the water too",
+  "do": [
+   "always E block_becomes water>air"
+  ]
+ },
+ {
+  "for": "no_rain",
+  "flags": [],
+  "say": "It's raining {animals} now",
+  "do": [
+   "minute E raining {animal} x3"
+  ]
+ },
+ {
+  "for": "no_rain",
+  "flags": [],
+  "say": "Something heavier instead",
+  "do": [
+   "minute E anvil"
+  ]
+ },
+ {
+  "for": "no_rain",
+  "flags": [],
+  "say": "No clouds, no shade",
+  "do": [
+   "always E sun_burns"
+  ]
+ },
+ {
+  "for": "rain",
+  "flags": [],
+  "say": "Every drop is loaded",
+  "do": [
+   "rain E lightning"
+  ]
+ },
+ {
+  "for": "rain",
+  "flags": [],
+  "say": "Mostly acid",
+  "do": [
+   "always E water_burns"
+  ]
+ },
+ {
+  "for": "rain",
+  "flags": [],
+  "say": "{Animals} and dogs",
+  "do": [
+   "minute E raining {animal} x3"
+  ]
+ },
+ {
+  "for": "mobs_friendly",
+  "flags": [
+   "free"
+  ],
+  "say": "Friends get twice the attention",
+  "do": [
+   "always F hunted"
+  ]
+ },
+ {
+  "for": "mobs_friendly",
+  "flags": [],
+  "say": "They won't leave",
+  "do": [
+   "always W mob_follows {mob}"
+  ]
+ },
+ {
+  "for": "mobs_friendly",
+  "flags": [],
+  "say": "The {animals} are jealous",
+  "do": [
+   "always E mob_hostile {animal}"
+  ]
+ },
+ {
+  "for": "mobs_friendly",
+  "flags": [],
+  "say": "Too friendly",
+  "do": [
+   "always W mob_follows {mob}",
+   "always E mob_size {mob} x2"
+  ]
+ },
+ {
+  "for": "friends_behave",
+  "flags": [],
+  "say": "They'll never leave",
+  "do": [
+   "always F tether"
+  ]
+ },
+ {
+  "for": "friends_behave",
+  "flags": [
+   "stolen"
+  ],
+  "say": "Everyone's things go to {me} now",
+  "do": [
+   "minute W rob"
+  ]
+ },
+ {
+  "for": "friends_behave",
+  "flags": [],
+  "say": "Nobody steals if nothing opens",
+  "do": [
+   "always E no_containers"
+  ]
+ },
+ {
+  "for": "friends_behave",
+  "flags": [],
+  "say": "The {animals} learned how",
+  "do": [
+   "always E mob_steals {animal}"
+  ]
+ },
+ {
+  "for": "teleport",
+  "flags": [
+   "before"
+  ],
+  "say": "The luggage stayed",
+  "do": [
+   "now W drop_all"
+  ]
+ },
+ {
+  "for": "teleport",
+  "flags": [],
+  "say": "Everyone's here",
+  "do": [
+   "now W summon_friends"
+  ]
+ },
+ {
+  "for": "teleport",
+  "flags": [],
+  "say": "Can't sit still",
+  "do": [
+   "hurt W scatter x200"
+  ]
+ },
+ {
+  "for": "teleport",
+  "flags": [],
+  "say": "Nobody wakes up here",
+  "do": [
+   "sleep W scatter x500"
+  ]
+ },
+ {
+  "for": "more_storage",
+  "flags": [],
+  "say": "Somebody already lives in there",
+  "do": [
+   "open W spawn {monster} x1"
+  ]
+ },
+ {
+  "for": "more_storage",
+  "flags": [],
+  "say": "Now carry it",
+  "do": [
+   "always W speed x0.6"
+  ]
+ },
+ {
+  "for": "more_storage",
+  "flags": [],
+  "say": "Bottomless",
+  "do": [
+   "minute W take"
+  ]
+ },
+ {
+  "for": "keep_items",
+  "flags": [],
+  "say": "Kept the spot too",
+  "do": [
+   "always W respawn_here"
+  ]
+ },
+ {
+  "for": "keep_items",
+  "flags": [],
+  "say": "Friends can't hold onto anything",
+  "do": [
+   "hurt F drop_hand"
+  ]
+ },
+ {
+  "for": "keep_items",
+  "flags": [],
+  "say": "Everything else gets left behind",
+  "do": [
+   "hurt W shrink x0.95"
+  ]
+ },
+ {
+  "for": "tools_never_break",
+  "flags": [],
+  "say": "Built to last, not to work",
+  "do": [
+   "always W mining x0.35"
+  ]
+ },
+ {
+  "for": "tools_never_break",
+  "flags": [],
+  "say": "The stone fights back",
+  "do": [
+   "mine W spawn silverfish x1"
+  ]
+ },
+ {
+  "for": "tools_never_break",
+  "flags": [],
+  "say": "Nobody mentioned armor",
+  "do": [
+   "hurt W break_armor"
+  ]
+ },
+ {
+  "for": "easier",
+  "flags": [],
+  "say": "Took the strength too",
+  "do": [
+   "always W damage x0.3"
+  ]
+ },
+ {
+  "for": "easier",
+  "flags": [],
+  "say": "Nothing worth winning",
+  "do": [
+   "always W drops_only {junk}"
+  ]
+ },
+ {
+  "for": "easier",
+  "flags": [],
+  "say": "Weaker, so there are more",
+  "do": [
+   "always E mob_health all x0.4",
+   "minute E spawn {monster} x4"
+  ]
+ },
+ {
+  "for": "become_mob",
+  "flags": [],
+  "say": "No hands",
+  "do": [
+   "always W no_containers"
+  ]
+ },
+ {
+  "for": "become_mob",
+  "flags": [],
+  "say": "{friend} is getting hungry",
+  "do": [
+   "always F hungry x6",
+   "always F only_eat {mob_meat}"
+  ]
+ },
+ {
+  "for": "become_mob",
+  "flags": [],
+  "say": "The family is coming",
+  "do": [
+   "hurt W spawn {mob} x2"
+  ]
+ },
+ {
+  "for": "become_mob",
+  "flags": [],
+  "say": "The wolves noticed",
+  "do": [
+   "night W spawn wolf_angry x3"
+  ]
+ },
+ {
+  "for": "love",
+  "flags": [],
+  "say": "They'll never leave",
+  "do": [
+   "always F tether"
+  ]
+ },
+ {
+  "for": "love",
+  "flags": [],
+  "say": "Monsters count too",
+  "do": [
+   "always W hunted"
+  ]
+ },
+ {
+  "for": "love",
+  "flags": [],
+  "say": "Nobody can stand to be apart",
+  "do": [
+   "minute E swap"
+  ]
+ },
+ {
+  "for": "hurt_me",
+  "flags": [],
+  "say": "Every {act} does it now",
+  "do": [
+   "{action} W {again}"
+  ]
+ },
+ {
+  "for": "hurt_me",
+  "flags": [],
+  "say": "Once a minute from now on",
+  "do": [
+   "minute W {again}"
+  ]
+ },
+ {
+  "for": "hurt_me",
+  "flags": [],
+  "say": "Everyone gets a turn",
+  "do": [
+   "minute E {again}"
+  ]
+ },
+ {
+  "for": "hurt_me",
+  "flags": [],
+  "say": "Every night too",
+  "do": [
+   "night W {again}"
+  ]
+ },
+ {
+  "for": "hurt_me",
+  "flags": [],
+  "say": "Some hearts never grew back",
+  "do": [
+   "always W hearts x0.5"
+  ]
+ },
+ {
+  "for": "spawn_mob",
+  "flags": [],
+  "say": "More {mobs} every night",
+  "do": [
+   "night W spawn {mob} x8"
+  ]
+ },
+ {
+  "for": "spawn_mob",
+  "flags": [],
+  "say": "They sent the fast ones",
+  "do": [
+   "always E mob_speed {mob} x1.8"
+  ]
+ },
+ {
+  "for": "spawn_mob",
+  "flags": [],
+  "say": "They sent the big ones",
+  "do": [
+   "always E mob_size {mob} x2.5"
+  ]
+ },
+ {
+  "for": "spawn_mob",
+  "flags": [],
+  "say": "Good luck seeing them",
+  "do": [
+   "always E mob_invisible {mob}"
+  ]
+ },
+ {
+  "for": "spawn_mob",
+  "flags": [],
+  "say": "They take a lot of killing",
+  "do": [
+   "always E mob_health {mob} x5"
+  ]
+ },
+ {
+  "for": "spawn_mob",
+  "flags": [],
+  "say": "{friend} gets {mobs} too",
+  "do": [
+   "now F horde {mob} x20"
+  ]
+ },
+ {
+  "for": "spawn_mob",
+  "flags": [],
+  "say": "Every {act} spawns more {mobs}",
+  "do": [
+   "{action} W spawn {mob} x1"
+  ]
+ },
+ {
+  "for": "new_look",
+  "flags": [
+   "friend"
+  ],
+  "say": "Friends changed too",
+  "do": [
+   "always F look woman"
+  ]
+ },
+ {
+  "for": "new_look",
+  "flags": [],
+  "say": "The golems think it's a stranger",
+  "do": [
+   "always E mob_hostile iron_golem"
+  ]
+ },
+ {
+  "for": "new_look",
+  "flags": [],
+  "say": "The wolves think it's a stranger",
+  "do": [
+   "night W spawn wolf_angry x3"
+  ]
+ },
+ {
+  "for": "new_look",
+  "flags": [],
+  "say": "The old body is still around",
+  "do": [
+   "night W spawn zombie x4"
+  ]
+ },
+ {
+  "for": "new_look",
+  "flags": [],
+  "say": "New clothes cost money",
+  "do": [
+   "minute W take"
+  ]
+ },
+ {
+  "for": "spawn_mob",
+  "flags": [],
+  "say": "Dead {mobs} come back bigger",
+  "do": [
+   "kill E respawn_bigger {mob}>{mob}"
+  ]
+ },
+ {
+  "for": "spawn_mob",
+  "flags": [],
+  "say": "{Animals} turn into {mobs} now",
+  "do": [
+   "always E mob_becomes {animal}>{mob}"
+  ]
+ },
+ {
+  "for": "spawn_thing",
+  "flags": [],
+  "say": "Every {act} drops more {drops}",
+  "do": [
+   "{action} W pour {drop}>10 x3"
+  ]
+ },
+ {
+  "for": "spawn_thing",
+  "flags": [],
+  "say": "More {drops} once a minute",
+  "do": [
+   "minute W pour {drop}>15 x8"
+  ]
+ },
+ {
+  "for": "spawn_thing",
+  "flags": [],
+  "say": "{Drops} for everyone",
+  "do": [
+   "minute E pour {drop}>15 x5"
+  ]
+ },
+ {
+  "for": "spawn_thing",
+  "flags": [],
+  "say": "A lot more {drops} every night",
+  "do": [
+   "night W pour {drop}>20 x60"
+  ]
+ },
+ {
+  "for": "spawn_thing",
+  "flags": [
+   "tnt"
+  ],
+  "say": "The {animals} are full of TNT",
+  "do": [
+   "always E mob_explodes {animal}"
+  ]
+ },
+ {
+  "for": "spawn_thing",
+  "flags": [
+   "tnt"
+  ],
+  "say": "{Commons} turned into TNT too",
+  "do": [
+   "always E block_becomes {common}>tnt"
+  ]
+ },
+ {
+  "for": "spawn_thing",
+  "flags": [
+   "tnt"
+  ],
+  "say": "Every block mined sets one off",
+  "do": [
+   "mine W explode x2"
+  ]
+ },
+ {
+  "for": "change_mob",
+  "flags": [],
+  "say": "The {animals} are next",
+  "do": [
+   "now W also {animal}"
+  ]
+ },
+ {
+  "for": "change_mob",
+  "flags": [],
+  "say": "The {monsters} are next",
+  "do": [
+   "now W also {monster}"
+  ]
+ },
+ {
+  "for": "change_mob",
+  "flags": [],
+  "say": "{Mobs} come at night now",
+  "do": [
+   "night W spawn {mob} x5"
+  ]
+ },
+ {
+  "for": "change_mob",
+  "flags": [],
+  "say": "The {mobs} know who asked",
+  "do": [
+   "always W mob_hostile {mob}"
+  ]
+ },
+ {
+  "for": "change_mob",
+  "flags": [],
+  "say": "Every dead one brings two more",
+  "do": [
+   "kill E spawn {mob}>{mob} x2"
+  ]
+ },
+ {
+  "for": "change_mob",
+  "flags": [],
+  "say": "All the {mobs} moved in here",
+  "do": [
+   "now W horde {mob} x20"
+  ]
+ },
+ {
+  "for": "change_mob",
+  "flags": [],
+  "say": "Every {act} spawns more {mobs}",
+  "do": [
+   "{action} W spawn {mob} x1"
+  ]
+ },
+ {
+  "for": "change_block",
+  "flags": [],
+  "say": "{Commons} too",
+  "do": [
+   "always E block_becomes {common}>{into}"
+  ]
+ },
+ {
+  "for": "change_block",
+  "flags": [],
+  "say": "Never touch the {intos}",
+  "do": [
+   "touch W explode >{into} x2"
+  ]
+ },
+ {
+  "for": "change_block",
+  "flags": [],
+  "say": "Careful with the {intos}",
+  "do": [
+   "touch W hurt >{into} x3"
+  ]
+ },
+ {
+  "for": "change_block",
+  "flags": [],
+  "say": "No stepping on the {intos}",
+  "do": [
+   "touch W launch >{into} x1.5"
+  ]
+ },
+ {
+  "for": "change_block",
+  "flags": [],
+  "say": "Something lives in the {intos}",
+  "do": [
+   "touch E spawn silverfish>{into} x1"
+  ]
+ },
+ {
+  "for": "change_block",
+  "flags": [
+   "dry"
+  ],
+  "say": "{Intos} with every step",
+  "do": [
+   "always W trail {into}"
+  ]
+ },
+ {
+  "for": "change_block",
+  "flags": [
+   "cheap",
+   "item"
+  ],
+  "say": "Nothing to eat but {intos}",
+  "do": [
+   "always W item_becomes #food>{into}"
+  ]
+ },
+ {
+  "for": "change_block",
+  "flags": [
+   "cheap",
+   "item"
+  ],
+  "say": "Every block drops {intos} now",
+  "do": [
+   "always W drops_only {into}"
+  ]
+ },
+ {
+  "for": "change_block",
+  "flags": [
+   "cheap",
+   "item"
+  ],
+  "say": "The {blocks} needed somewhere to go",
+  "do": [
+   "now W fill {block}"
+  ]
+ },
+ {
+  "for": "find",
+  "flags": [
+   "place"
+  ],
+  "say": "Somebody saw where it is",
+  "do": [
+   "open E spawn vindicator x1"
+  ]
+ },
+ {
+  "for": "find",
+  "flags": [
+   "place"
+  ],
+  "say": "The villagers don't like visitors",
+  "do": [
+   "always E mob_becomes villager>vindicator"
+  ]
+ },
+ {
+  "for": "find",
+  "flags": [],
+  "say": "Something else was looking for it",
+  "do": [
+   "mine W spawn {monster} x1"
+  ]
+ },
+ {
+  "for": "find",
+  "flags": [],
+  "say": "Now find the way back",
+  "do": [
+   "now W scatter x400"
+  ]
+ },
+ {
+  "for": "find",
+  "flags": [],
+  "say": "Everything else is hard to find now",
+  "do": [
+   "always W blind_dark"
+  ]
+ },
+ {
+  "for": "get_effect",
+  "flags": [],
+  "say": "The {monsters} got it too",
+  "do": [
+   "always E mob_effect {monster}>{effect} x2"
+  ]
+ },
+ {
+  "for": "get_effect",
+  "flags": [],
+  "say": "Burns a lot of energy",
+  "do": [
+   "always W hungry x40"
+  ]
+ },
+ {
+  "for": "get_effect",
+  "flags": [],
+  "say": "It feeds on XP",
+  "do": [
+   "minute W lose_xp x2"
+  ]
+ },
+ {
+  "for": "get_effect",
+  "flags": [],
+  "say": "Everything can smell it",
+  "do": [
+   "always W hunted"
+  ]
+ },
+ {
+  "for": "get_effect",
+  "flags": [],
+  "say": "Comes with side effects",
+  "do": [
+   "always W effect {side} x1"
+  ]
+ },
+ {
+  "for": "get_attribute",
+  "flags": [],
+  "say": "The {monsters} got it too",
+  "do": [
+   "always E mob_attribute {monster}>{attribute} {value}"
+  ]
+ },
+ {
+  "for": "get_attribute",
+  "flags": [],
+  "say": "It came out of the hearts",
+  "do": [
+   "always W hearts x0.5"
+  ]
+ },
+ {
+  "for": "get_attribute",
+  "flags": [],
+  "say": "It runs on XP",
+  "do": [
+   "minute W lose_xp x2"
+  ]
+ },
+ {
+  "for": "get_attribute",
+  "flags": [],
+  "say": "Works up an appetite",
+  "do": [
+   "always W hungry x40"
+  ]
+ },
+ {
+  "for": "get_attribute",
+  "flags": [],
+  "say": "Everything noticed",
+  "do": [
+   "always W hunted"
+  ]
+ },
+ {
+  "for": "change_area",
+  "flags": [],
+  "say": "It happens again every night",
+  "do": [
+   "night W {area}"
+  ]
+ },
+ {
+  "for": "change_area",
+  "flags": [],
+  "say": "Opening chests does it too",
+  "do": [
+   "open W area {into}>around x4"
+  ]
+ },
+ {
+  "for": "change_area",
+  "flags": [],
+  "say": "It was holding the rest together",
+  "do": [
+   "always E block_becomes {common}>air"
+  ]
+ },
+ {
+  "for": "change_area",
+  "flags": [],
+  "say": "Something was living in it",
+  "do": [
+   "night W spawn {monster} x5"
+  ]
+ },
+ {
+  "for": "change_area",
+  "flags": [],
+  "say": "The rest is falling apart too",
+  "do": [
+   "always W floor_breaks"
+  ]
+ },
+ {
+  "for": "remove_biome",
+  "flags": [],
+  "say": "The {animals} lost their home",
+  "do": [
+   "always E mob_hostile {animal}"
+  ]
+ },
+ {
+  "for": "remove_biome",
+  "flags": [],
+  "say": "It was holding the rest together",
+  "do": [
+   "always E block_becomes {common}>air"
+  ]
+ },
+ {
+  "for": "remove_biome",
+  "flags": [],
+  "say": "Everything living there moved out",
+  "do": [
+   "night E spawn {monster} x4"
+  ]
+ },
+ {
+  "for": "clear_items",
+  "flags": [],
+  "say": "The hotbar empties every night",
+  "do": [
+   "night W clear hotbar"
+  ]
+ },
+ {
+  "for": "clear_items",
+  "flags": [],
+  "say": "Nothing stays in those hands",
+  "do": [
+   "minute W drop_hand"
+  ]
+ },
+ {
+  "for": "clear_items",
+  "flags": [],
+  "say": "The thieves came back for more",
+  "do": [
+   "always E mob_steals {monster}"
+  ]
+ },
+ {
+  "for": "infest",
+  "flags": [],
+  "say": "The food has them too",
+  "do": [
+   "eat E spawn {mob} x2"
+  ]
+ },
+ {
+  "for": "infest",
+  "flags": [],
+  "say": "The chests have them too",
+  "do": [
+   "open E spawn {mob} x3"
+  ]
+ },
+ {
+  "for": "infest",
+  "flags": [],
+  "say": "The big ones live deeper",
+  "do": [
+   "always E mob_size {mob} x3"
+  ]
+ },
+ {
+  "for": "infest",
+  "flags": [],
+  "say": "They ate everything in the blocks",
+  "do": [
+   "always W drops_none"
+  ]
+ },
+ {
+  "for": "change_time",
+  "flags": [],
+  "say": "Time is money",
+  "do": [
+   "minute W take"
+  ]
+ },
+ {
+  "for": "change_time",
+  "flags": [],
+  "say": "Clocks charge by the minute",
+  "do": [
+   "minute W lose_xp x2"
+  ]
+ },
+ {
+  "for": "change_time",
+  "flags": [],
+  "say": "Getting older hurts",
+  "do": [
+   "minute W hurt x4"
+  ]
+ },
+ {
+  "for": "change_time",
+  "flags": [],
+  "say": "Monsters work by the clock",
+  "do": [
+   "minute W spawn {monster} x2"
+  ]
+ },
+ {
+  "for": "get_ill",
+  "flags": [
+   "friend"
+  ],
+  "say": "It's contagious",
+  "do": [
+   "always F ill {ill}"
+  ]
+ },
+ {
+  "for": "get_ill",
+  "flags": [],
+  "say": "It brought a friend",
+  "do": [
+   "always W ill {another}"
+  ]
+ },
+ {
+  "for": "get_ill",
+  "flags": [],
+  "say": "The doctor takes payment every minute",
+  "do": [
+   "minute W take"
+  ]
+ },
+ {
+  "for": "get_ill",
+  "flags": [],
+  "say": "Everything can smell weakness",
+  "do": [
+   "always W hunted"
+  ]
+ },
+ {
+  "for": "lose_limb",
+  "flags": [],
+  "say": "One wasn't enough",
+  "do": [
+   "always W limb {another}"
+  ]
+ },
+ {
+  "for": "lose_limb",
+  "flags": [],
+  "say": "Phantom pain",
+  "do": [
+   "minute W hurt x3"
+  ]
+ },
+ {
+  "for": "lose_limb",
+  "flags": [],
+  "say": "The wolves smelled it",
+  "do": [
+   "night W spawn wolf_angry x4"
+  ]
+ },
+ {
+  "for": "lose_limb",
+  "flags": [],
+  "say": "It came back for its owner",
+  "do": [
+   "night W spawn zombie x4"
+  ]
+ },
+ {
+  "for": "lose_limb",
+  "flags": [
+   "friend"
+  ],
+  "say": "Friends lost theirs too",
+  "do": [
+   "always F limb {limb}"
+  ]
+ },
+ {
+  "for": "cure",
+  "flags": [
+   "friend"
+  ],
+  "say": "It had to go somewhere",
+  "do": [
+   "always R {lost}"
+  ]
+ },
+ {
+  "for": "cure",
+  "flags": [],
+  "say": "The medicine has side effects",
+  "do": [
+   "always W effect {side} x1"
+  ]
+ },
+ {
+  "for": "cure",
+  "flags": [],
+  "say": "The doctor takes payment every minute",
+  "do": [
+   "minute W take"
+  ]
+ },
+ {
+  "for": "normal_size",
+  "flags": [],
+  "say": "Everything else looks huge now",
+  "do": [
+   "always E mob_size all x2"
+  ]
+ },
+ {
+  "for": "normal_size",
+  "flags": [],
+  "say": "All that growing took energy",
+  "do": [
+   "always W hungry x40"
+  ]
+ },
+ {
+  "for": "change_drops",
+  "flags": [],
+  "say": "It came out of somebody's pocket",
+  "do": [
+   "minute W take"
+  ]
+ },
+ {
+  "for": "change_drops",
+  "flags": [],
+  "say": "Something else falls out too",
+  "do": [
+   "mine E spawn silverfish x1"
+  ]
+ },
+ {
+  "for": "change_drops",
+  "flags": [],
+  "say": "Every monster wants some",
+  "do": [
+   "always W hunted"
+  ]
+ },
+ {
+  "for": "no_wishes",
+  "flags": [],
+  "say": "The words cost something too",
+  "do": [
+   "chat W take"
+  ]
+ },
+ {
+  "for": "no_wishes",
+  "flags": [],
+  "say": "The monsters have time now",
+  "do": [
+   "night W spawn {monster} x4"
+  ]
+ }
+]

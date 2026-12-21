@@ -1,0 +1,266 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You read wishes made by Minecraft players and sort them. Pick the kind that matches what the player really wants, even if it is slang, a joke or said by accident.\n\nKinds:\n- get_item: wants an item, block, food, armor or tool\n- get_animal: wants a pet, mob or mount\n- get_building: wants a house, base or structure built\n- get_xp: wants XP or levels\n- more_wishes: wants more wishes\n- undo: wants to undo or stop one wish, or regrets it\n- undo_all: wants everything back to normal, or to never have wished at all\n- spawn_mob: wants mobs or things to appear, spawn, fall, attack or chase somebody\n- change_mob: wants a kind of mob to be different: giant, tiny, fast, evil, exploding or another mob\n- remove_mob: wants a kind of mob gone\n- change_block: wants blocks or the world to be made of something else\n- remove_block: wants a block, item or place gone or broken\n- player_dies: wants another player dead, gone or punished\n- hurt_me: wants to explode, burn, be hit or get hurt\n- kill_boss: wants a boss dead or the game beaten\n- never_die: wants to be immortal or not take damage\n- more_health: wants more hearts or healing\n- never_hungry: wants no hunger\n- fly: wants to fly\n- no_fall_damage: wants no fall damage\n- breathe_water: wants to breathe or live underwater\n- fireproof: wants fire or lava not to hurt\n- fast: wants to move faster\n- strong: wants to hit harder or win fights\n- mine_fast: wants to mine faster\n- jump_high: wants to jump higher\n- bigger: wants a player to be bigger or taller\n- smaller: wants a player to be smaller\n- invisible: wants to be invisible or not noticed\n- see_dark: wants to see in the dark or more light\n- lucky: wants luck or better drops\n- always_day: wants daytime\n- always_night: wants nighttime\n- no_rain: wants rain or storms to stop\n- rain: wants rain, snow or storms\n- mobs_friendly: wants mobs or villagers to be nice or leave them alone\n- friends_behave: wants other players to stop doing something or act better\n- teleport: wants to go to a place, or go home\n- find: wants to find or locate something\n- more_storage: wants more inventory or storage\n- keep_items: wants to not lose items when dying\n- tools_never_break: wants unbreakable gear\n- easier: wants the game to be easier\n- become_mob: wants to be a mob or animal\n- love: wants to be loved, popular or have friends\n- something_else: none of the others fit\n\nAnswer with a list: [kind, thing, closest, amount, for, fine_print]. 'thing' is what they named, in their own words. 'closest' is the real Minecraft id nearest to it, like diamond, creeper, white_bed or cooked_chicken. Both are empty if nothing was named. 'amount' is how many, or 0 if not said. 'fine_print' lists only the loopholes the player closed in their own words. Leave it empty if they closed none."
+  },
+  {
+   "role": "user",
+   "content": "I wish for a stack of gold ingots"
+  },
+  {
+   "role": "assistant",
+   "content": "[\"get_item\",\"gold ingot\",\"gold_ingot\",64,\"me\",[]]"
+  },
+  {
+   "role": "user",
+   "content": "ugh i wish zombies would just disappear"
+  },
+  {
+   "role": "assistant",
+   "content": "[\"remove_mob\",\"zombie\",\"zombie\",0,\"me\",[]]"
+  },
+  {
+   "role": "user",
+   "content": "I wish for a horse that never hurts me and is not a trick"
+  },
+  {
+   "role": "assistant",
+   "content": "[\"get_animal\",\"horse\",\"horse\",1,\"me\",[\"must_not_hurt_me\",\"no_tricks\"]]"
+  },
+  {
+   "role": "user",
+   "content": "i wish jake would shut up"
+  },
+  {
+   "role": "assistant",
+   "content": "[\"friends_behave\",\"jake\",\"\",0,\"another_player\",[]]"
+  },
+  {
+   "role": "user",
+   "content": "I wish we were already in the nether"
+  },
+  {
+   "role": "assistant",
+   "content": "[\"teleport\",\"nether\",\"the_nether\",0,\"us\",[]]"
+  },
+  {
+   "role": "user",
+   "content": "i wish spiders didnt hate me"
+  },
+  {
+   "role": "assistant",
+   "content": "[\"mobs_friendly\",\"spider\",\"spider\",0,\"me\",[]]"
+  },
+  {
+   "role": "user",
+   "content": "I wish I was a wizard"
+  },
+  {
+   "role": "assistant",
+   "content": "[\"something_else\",\"wizard\",\"blaze_rod\",0,\"me\",[]]"
+  },
+  {
+   "role": "user",
+   "content": "wish i had a burger"
+  },
+  {
+   "role": "assistant",
+   "content": "[\"get_item\",\"burger\",\"cooked_beef\",1,\"me\",[]]"
+  },
+  {
+   "role": "user",
+   "content": "man i wish i had somewhere to sit"
+  },
+  {
+   "role": "assistant",
+   "content": "[\"get_item\",\"chair\",\"oak_stairs\",1,\"me\",[]]"
+  },
+  {
+   "role": "user",
+   "content": "I wish I could sprint forever"
+  },
+  {
+   "role": "assistant",
+   "content": "[\"fast\",\"\",\"\",0,\"me\",[]]"
+  },
+  {
+   "role": "user",
+   "content": "I wish I was a little shorter"
+  },
+  {
+   "role": "assistant",
+   "content": "[\"smaller\",\"\",\"\",0,\"me\",[]]"
+  },
+  {
+   "role": "user",
+   "content": "I wish the moon would come out"
+  },
+  {
+   "role": "assistant",
+   "content": "[\"always_night\",\"\",\"\",0,\"me\",[]]"
+  },
+  {
+   "role": "user",
+   "content": "i wish a bunch of slimes showed up"
+  },
+  {
+   "role": "assistant",
+   "content": "[\"spawn_mob\",\"slimes\",\"slime\",0,\"me\",[]]"
+  },
+  {
+   "role": "user",
+   "content": "I wish bats were enormous"
+  },
+  {
+   "role": "assistant",
+   "content": "[\"change_mob\",\"bats\",\"bat\",0,\"me\",[]]"
+  },
+  {
+   "role": "user",
+   "content": "i wish rabbits were evil"
+  },
+  {
+   "role": "assistant",
+   "content": "[\"change_mob\",\"rabbits\",\"rabbit\",0,\"me\",[]]"
+  },
+  {
+   "role": "user",
+   "content": "i wish all dirt was gold"
+  },
+  {
+   "role": "assistant",
+   "content": "[\"change_block\",\"gold\",\"gold_block\",0,\"me\",[]]"
+  },
+  {
+   "role": "user",
+   "content": "I wish i got struck by lightning"
+  },
+  {
+   "role": "assistant",
+   "content": "[\"hurt_me\",\"\",\"\",0,\"me\",[]]"
+  },
+  {
+   "role": "user",
+   "content": "i wish none of this ever happened"
+  },
+  {
+   "role": "assistant",
+   "content": "[\"undo_all\",\"\",\"\",0,\"me\",[]]"
+  },
+  {
+   "role": "user",
+   "content": "I wish jake was super fast"
+  },
+  {
+   "role": "assistant",
+   "content": "[\"fast\",\"jake\",\"\",0,\"another_player\",[]]"
+  }
+ ],
+ "temperature": 0.0,
+ "max_tokens": 140,
+ "cache_prompt": true,
+ "chat_template_kwargs": {
+  "enable_thinking": false
+ },
+ "response_format": {
+  "type": "json_schema",
+  "json_schema": {
+   "name": "wish",
+   "schema": {
+    "type": "array",
+    "prefixItems": [
+     {
+      "enum": [
+       "get_item",
+       "get_animal",
+       "get_building",
+       "get_xp",
+       "more_wishes",
+       "undo",
+       "undo_all",
+       "spawn_mob",
+       "change_mob",
+       "remove_mob",
+       "change_block",
+       "remove_block",
+       "player_dies",
+       "hurt_me",
+       "kill_boss",
+       "never_die",
+       "more_health",
+       "never_hungry",
+       "fly",
+       "no_fall_damage",
+       "breathe_water",
+       "fireproof",
+       "fast",
+       "strong",
+       "mine_fast",
+       "jump_high",
+       "bigger",
+       "smaller",
+       "invisible",
+       "see_dark",
+       "lucky",
+       "always_day",
+       "always_night",
+       "no_rain",
+       "rain",
+       "mobs_friendly",
+       "friends_behave",
+       "teleport",
+       "find",
+       "more_storage",
+       "keep_items",
+       "tools_never_break",
+       "easier",
+       "become_mob",
+       "love",
+       "something_else"
+      ]
+     },
+     {
+      "type": "string",
+      "maxLength": 32
+     },
+     {
+      "type": "string",
+      "maxLength": 32
+     },
+     {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+     },
+     {
+      "enum": [
+       "me",
+       "us",
+       "everyone",
+       "another_player"
+      ]
+     },
+     {
+      "type": "array",
+      "items": {
+       "enum": [
+        "must_not_hurt_me",
+        "must_not_be_cursed",
+        "must_be_real",
+        "must_be_mine",
+        "must_last_forever",
+        "must_not_hurt_friends",
+        "no_mobs",
+        "no_tricks"
+       ]
+      },
+      "maxItems": 5
+     }
+    ],
+    "minItems": 6,
+    "maxItems": 6
+   }
+  }
+ }
+}

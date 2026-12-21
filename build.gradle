@@ -1,0 +1,84 @@
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+// OddSense's own Disabilities, Phobias, Diseases and Lost Limbs. They ship inside this jar unchanged, so "I wish I was
+// blind" works exactly like in the real mod. To update one, put its new jar in libs and change the number below.
+repositories {
+    flatDir { dirs 'libs' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    for (mod in ['disabilities:0.5.0', 'phobias:0.6.0', 'diseases:2.8.0', 'lostlimbs:1.15.0']) {
+        modImplementation("oddsense:${mod}")
+        include("oddsense:${mod}")
+    }
+
+    // The AI runs inside the game, so its runner ships inside the jar: one build each for Mac, Windows and Linux.
+    def runner = "net.ladenthin:llama:${project.llama_version}"
+    for (lib in [runner, "${runner}:metal-macos-aarch64", "${runner}:cpu-windows-x86-64", "${runner}:cpu-linux-x86-64",
+                 "io.github.givimad:whisper-jni:${project.whisper_version}",
+                 "com.fasterxml.jackson.core:jackson-databind:${project.jackson_version}",
+                 "com.fasterxml.jackson.core:jackson-core:${project.jackson_version}",
+                 "com.fasterxml.jackson.core:jackson-annotations:${project.jackson_annotations_version}"]) {
+        implementation(lib) { transitive = false }
+        include(lib) { transitive = false }
+    }
+
+    testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+}
+
+// The project lives on an iCloud-synced Desktop, and iCloud sometimes leaves "Name 2.class" copies of build output
+// behind. Never let one into the jar.
+jar {
+    exclude { it.name ==~ /.* \d+(\..*)?/ }
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+// ./gradlew test loads the game's code (no window, no server) to check the word lists, every twist, the hooks and,
+// with -PwishModel=<file>, the real AI.
+test {
+    useJUnitPlatform()
+    // The game writes logs and a mods folder wherever it runs; keep them out of the project.
+    def where = layout.buildDirectory.dir('test-run').get().asFile
+    doFirst { where.mkdirs() }
+    workingDir = where
+    systemProperty 'wishes.source', file('src/main/java').path
+    maxHeapSize = '3g'
+    if (project.hasProperty('wishModel')) systemProperty 'wishes.model', project.property('wishModel').toString()
+    if (project.hasProperty('wishEars')) systemProperty 'wishes.ears', project.property('wishEars').toString()
+    if (project.hasProperty('wishSpeech')) systemProperty 'wishes.speech', project.property('wishSpeech').toString()
+    testLogging {
+        events "failed"
+        showStandardStreams = true
+        exceptionFormat "full"
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}

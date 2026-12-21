@@ -1,0 +1,53 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.studiobing.wishes.body.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AllayAccessor",
+    "BeeAccessor",
+    "BeeInvoker",
+    "ClimbingMixin",
+    "DragonBarMixin",
+    "EatingMixin",
+    "EntityFlagsAccessor",
+    "EntityPosAccessor",
+    "GuardianInvoker",
+    "HurtSoundMixin",
+    "JumpingAccessor",
+    "LavaWalkMixin",
+    "LimbAnimatorAccessor",
+    "LivingEntityInvoker",
+    "MobEntityAccessor",
+    "MobEntityMixin",
+    "PandaAccessor",
+    "PandaFoodMixin",
+    "PhasingMixin",
+    "PlayerShapeMixin",
+    "RavagerAccessor",
+    "ShulkerAccessor",
+    "ShulkerImmunityMixin",
+    "SnifferInvoker",
+    "TargetPredicateMixin",
+    "VexPhasingMixin",
+    "WaterBreathingMixin",
+    "WaterStateInvoker"
+  ],
+  "client": [
+    "ArmorFigureMixin",
+    "ClientPhasingMixin",
+    "EntityRenderManagerMixin",
+    "InWallOverlayMixin",
+    "InputAccessor",
+    "InventoryPortraitMixin",
+    "LivingFigureMixin",
+    "ModelPartAccessor",
+    "PlayerArmMixin",
+    "PlayerFigureMixin",
+    "RootedMixin",
+    "ShulkerGridMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,10 @@
+build
+build.nosync/
+.gradle/
+run/
+out/
+.idea/
+*.iml
+.DS_Store
+Icon?
+__pycache__/

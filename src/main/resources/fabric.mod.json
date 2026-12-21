@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "wishes",
+  "version": "${version}",
+  "name": "Wishes",
+  "description": "",
+  "authors": [
+    "OddSense"
+  ],
+  "license": "ARR",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.studiobing.wishes.Wishes"
+    ],
+    "client": [
+      "com.studiobing.wishes.client.Mic",
+      "com.studiobing.wishes.body.client.BodyClient"
+    ]
+  },
+  "mixins": [
+    "wishes.mixins.json",
+    "wishes.body.mixins.json",
+    "wishes.nested.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.2",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
