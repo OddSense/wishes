@@ -62,6 +62,12 @@ public final class Things {
         if (w.endsWith("men")) out.add(w.substring(0, w.length() - 3) + "man");
         if (w.endsWith("es")) out.add(w.substring(0, w.length() - 2));
         if (w.endsWith("s")) out.add(w.substring(0, w.length() - 1));
+        // "Eyes of ender" and "totems of undying" are plural at the front.
+        java.util.regex.Matcher of = java.util.regex.Pattern.compile("^(\\w+?)(?:es|s) (of|o') (.+)$").matcher(w);
+        if (of.matches()) {
+            out.add(of.group(1) + " " + of.group(2) + " " + of.group(3));
+            if (w.startsWith(of.group(1) + "es")) out.add(of.group(1) + "e " + of.group(2) + " " + of.group(3));
+        }
         return out;
     }
 
@@ -108,6 +114,12 @@ public final class Things {
                 if (s.endsWith("s")) one.put(s.substring(0, s.length() - 1), id.getPath());
             }
             one.forEach(out::putIfAbsent);
+            // The names the game shows, where they're more than one word: "Eye of Ender", "Block of Diamond".
+            for (Identifier id : r.getIds()) {
+                if (!id.getNamespace().equals("minecraft") || id.getPath().endsWith("air")) continue;
+                String shown = r == Registries.ITEM ? Registries.ITEM.get(id).getName().getString() : r == Registries.BLOCK ? Registries.BLOCK.get(id).getName().getString() : "";
+                if (shown.trim().contains(" ")) out.putIfAbsent(squash(shown), id.getPath());
+            }
             return out;
         });
     }

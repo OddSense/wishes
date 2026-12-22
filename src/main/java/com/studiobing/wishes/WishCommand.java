@@ -13,7 +13,8 @@ import static net.minecraft.server.command.CommandManager.literal;
 
 /**
  * /wishes shows every wish so far. /wishes undo &lt;number> and /wishes reset take one or all of them back, for free, and
- * /wishes downsides switches the prices on and off. Those three are for operators and whoever's world it is.
+ * /wishes downsides switches the prices on and off, and /wishes dragon switches dragon mode ({@link Dragon}). Those are
+ * for operators and whoever's world it is.
  */
 public final class WishCommand {
     private WishCommand() {}
@@ -30,10 +31,12 @@ public final class WishCommand {
                 return 0;
             }
             for (WishState.Past w : state.wishes) {
-                boolean on = !w.undone() && state.rules.stream().anyMatch(r -> Rules.base(r.wish()) == w.id());
+                boolean on = !w.undone() && state.rules.stream().anyMatch(r -> Rules.base(r.wish()) == w.id() && !Dragon.isDragon(r));
                 c.getSource().sendFeedback(() -> Text.literal(w.id() + ". " + w.player() + ": ").append(w.text())
                         .append(Text.literal(w.line().isEmpty() ? "" : "  ·  " + w.line()).formatted(on ? Formatting.DARK_RED : Formatting.DARK_GRAY)), false);
             }
+            String dragon = Dragon.on() ? Dragon.summary() : null;
+            if (dragon != null) c.getSource().sendFeedback(() -> Text.literal(dragon).formatted(Formatting.DARK_PURPLE), false);
             return state.wishes.size();
         }).then(literal("reset").requires(WishCommand::mayChange).executes(c -> {
             var server = c.getSource().getServer();
@@ -52,6 +55,12 @@ public final class WishCommand {
             state.downsides = !state.downsides;
             Rules.changed(c.getSource().getServer(), state);
             c.getSource().sendFeedback(() -> Text.literal(state.downsides ? "Downsides on" : "Downsides off"), true);
+            return 1;
+        })).then(literal("dragon").requires(WishCommand::mayChange).executes(c -> {
+            WishState state = WishState.of(c.getSource().getServer());
+            state.dragon = !state.dragon;
+            Rules.changed(c.getSource().getServer(), state);
+            c.getSource().sendFeedback(() -> Text.literal(state.dragon ? "Dragon mode on" : "Dragon mode off"), true);
             return 1;
         })).then(literal("undo").requires(WishCommand::mayChange)
                 .then(argument("wish", IntegerArgumentType.integer(1)).executes(c -> {

@@ -7,6 +7,8 @@
     "AbstractBlockStateMixin",
     "BlockMixin",
     "ConsumableComponentMixin",
+    "EnderDragonMixin",
+    "EnderDragonPartMixin",
     "ExplosionImplMixin",
     "ItemEntityMixin",
     "ItemStackMixin",
@@ -18,5 +20,8 @@
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "client": [
+    "DragonRendererMixin"
+  ]
 }
