@@ -335,6 +335,11 @@ public final class Things {
             "tuff", "sand", "red_sand", "sandstone", "gravel", "clay", "snow_block", "calcite", "netherrack", "basalt", "blackstone", "soul_sand", "soul_soil", "end_stone", "terracotta");
     private static final Pattern EVERYWHERE = Pattern.compile("everything|every block(?! of)|all blocks(?! of)|all the blocks(?! of)|the world|whole world|the ground|the floor|floor|ground|the earth");
 
+    /** Air, cave air and the rest, as the block a wish changes. */
+    public static final String AIR = "air";
+    /** "All air was water": air turning into something. "Stone was air" is the other way round and means gone. */
+    private static final Pattern AIR_FIRST = Pattern.compile("\\b(?<!my |your |his |her |their |our )air(?: blocks?)?(?: (?:in|of) the (?:whole )?world| everywhere| in minecraft)?\\s+(?:was|were|is|are|turned|turns|turn|became|become|would be|could be|to be|be|got|changed)\\b");
+
     /** "Was air", "turned into nothing": the same as wishing it gone. */
     private static final Pattern NOTHING = Pattern.compile("\\b(?:was|were|be|became|become|turned|turn|turns|into|to|just|of|like)\\s+(?:just\\s+|only\\s+|all\\s+|pure\\s+|thin\\s+|into\\s+|to\\s+|made\\s+(?:out\\s+)?of\\s+)*(?:air|nothing|nothingness|void|the void|empty|emptiness)\\b", Pattern.CASE_INSENSITIVE);
 
@@ -393,7 +398,12 @@ public final class Things {
     private static List<String> blocksIn(String text, boolean loose) {
         List<String> out = new ArrayList<>();
         String t = text.toLowerCase(Locale.ROOT);
-        java.util.regex.Matcher m = EVERYWHERE.matcher(t);
+        java.util.regex.Matcher m = AIR_FIRST.matcher(t);
+        if (m.find()) {
+            out.add(AIR);
+            t = t.substring(m.end());
+        }
+        m = EVERYWHERE.matcher(t);
         if (m.find()) {
             out.add(GROUND);
             t = t.substring(m.end());

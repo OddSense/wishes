@@ -249,6 +249,7 @@ public final class Wishes implements ModInitializer {
         }
         Traits.tick(server);
         Traits.dissolve(server);
+        Traits.vanish(server);
         Mobs.tick(server);
         Bodies.tick(server);
         Look.tick(server);

@@ -47,6 +47,8 @@ public final class Twists {
     private static final List<String> COMMON_MONSTERS = List.of("zombie", "skeleton", "creeper", "spider");
     private static final List<String> COMMON_BLOCKS = List.of("dirt", "stone", "grass_block", "sand", "deepslate", "oak_log", "cobblestone");
     private static final List<String> WEIRD_BLOCKS = List.of("tnt", "slime_block", "magma_block", "cobweb", "powder_snow", "honey_block", "ice", "soul_sand");
+    /** Everyday things a wish can take out of the game along with the one wished away. */
+    private static final List<String> USEFUL = List.of("bread", "arrow", "coal", "apple", "string", "leather", "feather", "bone", "flint", "paper");
     private static final List<String> JUNK = List.of("rotten_flesh", "dirt", "stick", "wheat_seeds", "poisonous_potato", "dead_bush", "string", "kelp", "clay_ball");
     /** What sets off an "every ..." twist, and how the mod says it. */
     private static final Map<String, String> ACTIONS = Map.of("jump", "jump", "crouch", "crouch", "eat", "bite", "mine", "block mined",
@@ -110,7 +112,7 @@ public final class Twists {
 
     static String kindFor(Wish w) {
         boolean others = w.who().equals("another_player") || w.who().equals("friends");
-        return others && !Set.of("player_dies", "friends_behave", "undo").contains(w.kind()) && Granter.grant(w).stream().anyMatch(r -> r.contains(" T ") || r.contains(" F ")) ? "for_friend" : w.kind();
+        return others && !Set.of("player_dies", "player_leaves", "friends_behave", "undo").contains(w.kind()) && Granter.grant(w).stream().anyMatch(r -> r.contains(" T ") || r.contains(" F ")) ? "for_friend" : w.kind();
     }
 
     private static Twist fill(Raw raw, Scene scene, Random random) {
@@ -158,7 +160,9 @@ public final class Twists {
             if (raw.flags.contains("dry") && net.minecraft.registry.Registries.BLOCK.get(net.minecraft.util.Identifier.ofVanilla(into)).getDefaultState().getFluidState().isEmpty() == false) return null;
         }
         // "item" twists hand the block over, so it has to be one that can be held.
-        for (String b : List.of("block", "into")) if (raw.flags.contains("item") && raw.rules.toString().contains("{" + b + "}") && !net.minecraft.registry.Registries.ITEM.containsId(net.minecraft.util.Identifier.ofVanilla(blanks.getOrDefault(b, "air")))) return null;
+        for (String b : List.of("block", "into")) if (raw.flags.contains("item") && raw.rules.toString().contains("{" + b + "}") && (!net.minecraft.registry.Registries.ITEM.containsId(net.minecraft.util.Identifier.ofVanilla(blanks.getOrDefault(b, "air"))) || blanks.getOrDefault(b, "air").equals(Things.AIR))) return null;
+        // What all the air turned into is everywhere, so a price for touching it would never stop.
+        if (raw.flags.contains("avoidable") && Things.AIR.equals(block)) return null;
         String drop = wish.kind().equals("spawn_thing") ? Things.isSpecial(wish.thing()) ? wish.thing() : net.minecraft.registry.Registries.ITEM.getId(Things.stacks(wish).getFirst().getItem()).getPath() : null;
         if (drop != null) blanks.put("drop", drop);
         if (raw.flags.contains("tnt") && !"tnt".equals(drop)) return null;
@@ -183,6 +187,7 @@ public final class Twists {
         blanks.put("common", other(COMMON_BLOCKS, block, random));
         blanks.put("weird", other(WEIRD_BLOCKS, block, random));
         blanks.put("junk", other(JUNK, blanks.get("item"), random));
+        blanks.put("useful", other(USEFUL, wish.kind().equals("remove_item") ? wish.closest() : null, random));
         blanks.put("place_mob", List.of("the_end", "ender_dragon", "end_crystal").contains(String.valueOf(Granter.place(wish))) ? "enderman" : other(List.of("blaze", "piglin_brute", "magma_cube", "hoglin", "wither_skeleton"), null, random));
         List<String> actions = List.copyOf(new java.util.TreeSet<>(ACTIONS.keySet()));
         String action = actions.get(random.nextInt(actions.size()));
@@ -230,6 +235,15 @@ public final class Twists {
                 blanks.put("value", w[4]);
                 // It's on mobs already.
                 if (rules.contains("mob_attribute") && w[2].equals("mob_attribute")) return false;
+            }
+            case "game_rule" -> {
+                // A price that changes the rule the wish just changed would undo it.
+                for (String g : wish.rules()) if (rules.contains("game_rule " + g.split(" ")[3].split(">")[0] + ">")) return false;
+            }
+            case "player_leaves" -> {
+                // Going along with everybody who leaves anyway is no price.
+                String gone = wish.rules().getFirst().split(" ")[1];
+                if (rules.contains(" leave") && (gone.equals("E") || rules.contains(gone + " leave"))) return false;
             }
             case "get_ill" -> {
                 blanks.put("ill", wish.rules().getFirst().split(" ")[3]);

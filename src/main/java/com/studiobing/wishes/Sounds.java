@@ -50,7 +50,8 @@ public final class Sounds {
         if (m.matches()) return m.group(1) + thing(m.group(2), Sounds::isThing, Registries.BLOCK) + m.group(3);
         m = ALL.matcher(text);
         if (m.matches()) {
-            String from = thing(m.group(2), Sounds::isThing, Registries.BLOCK), to = m.group(4);
+            // Air isn't a block it would know, and the nearest name that is would be a different wish.
+            String from = m.group(2).matches("(?i)(?:h?air|heir|ere|err)(?: blocks?)?") ? "air" : thing(m.group(2), Sounds::isThing, Registries.BLOCK), to = m.group(4);
             // Nobody wishes that all end stone was here.
             if (to.matches("(?i)(here|hair|heir|ere|her|there|error|era|err|hare)")) to = "air";
             else to = thing(to, Sounds::isThing, Registries.BLOCK);

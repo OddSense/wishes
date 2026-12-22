@@ -189,6 +189,14 @@ public final class Kept {
         m.discard();
     }
 
+    /** Takes an item off the ground until the wish is undone. */
+    public static void drop(ServerWorld world, net.minecraft.entity.ItemEntity e, int wish) {
+        NbtCompound data = save(e);
+        Chunkful c = of(world, world.getWorldChunk(e.getBlockPos()));
+        if (data != null && c.mobs.size() < 512) c.mobs.add(new Mob(wish, data));
+        e.discard();
+    }
+
     /** Remembers on the new mob what it used to be. */
     public static void swapped(MobEntity was, Entity now, int wish) {
         Mob first = was.getAttached(WAS);

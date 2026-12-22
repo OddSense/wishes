@@ -250,19 +250,65 @@ public final class Traits {
         }
     }
 
+    /**
+     * Items that don't exist any more: out of every inventory, ender chest and chest a player has open, and off the
+     * ground everywhere. All of it is kept, to come back if the wish is undone. Crafting outputs are only a picture of
+     * what would be made, so they're left alone, or the same diamond would be kept again every second.
+     */
+    public static void vanish(MinecraftServer server) {
+        List<Rule> rules = Rules.rules("item_gone");
+        if (rules.isEmpty() || server.getTicks() % 20 != 0) return;
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            for (var inv : List.of(p.getInventory(), p.getEnderChestInventory())) {
+                for (int i = 0; i < inv.size(); i++) {
+                    Rule r = gone(rules, inv.getStack(i));
+                    if (r != null) Kept.took(p, inv.removeStack(i), r.wish());
+                }
+            }
+            var screen = p.currentScreenHandler;
+            for (var slot : screen.slots) {
+                if (!(slot.inventory instanceof net.minecraft.block.entity.BlockEntity || slot.inventory instanceof net.minecraft.entity.Entity || slot.inventory instanceof net.minecraft.inventory.DoubleInventory)) continue;
+                Rule r = gone(rules, slot.getStack());
+                if (r == null) continue;
+                ItemStack s = slot.getStack().copy();
+                slot.setStack(ItemStack.EMPTY);
+                Kept.took(p, s, r.wish());
+            }
+            Rule held = gone(rules, screen.getCursorStack());
+            if (held != null) {
+                Kept.took(p, screen.getCursorStack().copy(), held.wish());
+                screen.setCursorStack(ItemStack.EMPTY);
+            }
+        }
+        for (ServerWorld world : server.getWorlds()) {
+            List<net.minecraft.entity.ItemEntity> all = new java.util.ArrayList<>();
+            for (var e : world.iterateEntities()) if (e instanceof net.minecraft.entity.ItemEntity i && i.isAlive() && gone(rules, i.getStack()) != null) all.add(i);
+            for (var i : all) Kept.drop(world, i, gone(rules, i.getStack()).wish());
+        }
+    }
+
+    private static Rule gone(List<Rule> rules, ItemStack s) {
+        if (s.isEmpty()) return null;
+        String id = Registries.ITEM.getId(s.getItem()).getPath();
+        for (Rule r : rules) if (r.thing().equals(id)) return r;
+        return null;
+    }
+
     /** Blocks that turn into something else all around the players, a few at a time. */
     public static void dissolve(MinecraftServer server) {
         // Newest first: wishing end stone was water wins over an older wish that it was gone.
         List<Rule> rules = Rules.rules("block_becomes").reversed();
         if (rules.isEmpty()) return;
+        boolean air = rules.stream().anyMatch(r -> r.thing().equals(Things.AIR));
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             ServerWorld world = p.getEntityWorld();
             var random = p.getRandom();
             for (int i = 0; i < 260; i++) {
                 BlockPos at = p.getBlockPos().add(random.nextInt(33) - 16, random.nextInt(21) - 12, random.nextInt(33) - 16);
                 BlockState s = world.getBlockState(at);
-                if (s.isAir()) continue;
-                String id = Registries.BLOCK.getId(s.getBlock()).getPath();
+                if (s.isAir() && !air) continue;
+                // Cave air is air too.
+                String id = s.isAir() ? Things.AIR : Registries.BLOCK.getId(s.getBlock()).getPath();
                 for (Rule r : rules) {
                     if (!Things.sameBlock(r.thing(), id) || r.into().equals(id)) continue;
                     if (r.into().equals("broken")) {
@@ -273,8 +319,11 @@ public final class Traits {
                         break;
                     }
                     var into = Registries.BLOCK.get(net.minecraft.util.Identifier.ofVanilla(r.into()));
+                    BlockState now = into == null ? Blocks.AIR.getDefaultState() : into.getDefaultState();
+                    // All the air turning to stone traps a player where they stand, but never inside it, which would kill them again every time they came back.
+                    if (s.getCollisionShape(world, at).isEmpty() && !now.getCollisionShape(world, at).isEmpty() && !world.getEntitiesByClass(ServerPlayerEntity.class, new net.minecraft.util.math.Box(at), o -> !o.isSpectator()).isEmpty()) break;
                     // Flag 2 only: telling the neighbors would let water flow straight back in.
-                    Kept.change(world, at, into == null ? Blocks.AIR.getDefaultState() : into.getDefaultState(), r.wish(), 2);
+                    Kept.change(world, at, now, r.wish(), 2);
                     break;
                 }
             }

@@ -177,7 +177,14 @@ public final class Granter {
             case "get_building" -> out.add("now W build house");
             case "get_xp" -> out.add("now " + me + " xp x" + Math.max(1, Math.min(1000000, w.amount() <= 0 ? 30 : w.amount())));
             case "remove_mob" -> out.add("always E mob_gone " + mob);
-            case "remove_block" -> { if (block != null) out.add("always E block_becomes " + block + (w.says("break", "broke", "broken", "explode", "exploded", "shatter") ? ">broken" : ">air")); }
+            case "remove_item" -> {
+                String item = Things.item(w.closest());
+                if (item == null) item = Things.item(w.thing());
+                // A block is gone from the world with its own wish. Only things that are nothing but items go here.
+                if (item != null && Things.block(item) == null) out.add("always E item_gone " + item);
+            }
+            // "The air was gone" would turn air into air.
+            case "remove_block" -> { if (block != null && !block.equals(Things.AIR)) out.add("always E block_becomes " + block + (w.says("break", "broke", "broken", "explode", "exploded", "shatter") ? ">broken" : ">air")); }
             case "remove_place" -> { if (place != null && (place.startsWith("the_") || Structures.all().contains(place))) out.add("always E " + (place.startsWith("the_") ? "place_gone " : "structure_gone ") + place); }
             case "player_dies" -> {
                 if (w.says("explode", "exploded", "blew up", "blow up")) out.add("now " + (w.who().equals("friends") ? "F" : "T") + " explode x3");
@@ -439,6 +446,11 @@ public final class Granter {
                 // What the undone wish did to a player lands on someone else. What it did to the world is simply over.
                 for (Rule r : taken) if (!isWorld(r)) state.rules.add(new Rule(id, r.when(), rule.target(), r.act(), r.thing(), r.into(), r.amount()));
             } else if (!rule.when().equals("now")) {
+                if (rule.act().equals("world_spawn") && rule.thing().equals("here")) {
+                    if (wisher == null) continue;
+                    net.minecraft.util.math.BlockPos at = wisher.getBlockPos();
+                    rule = new Rule(id, rule.when(), rule.target(), rule.act(), "at:" + at.getX() + "," + at.getY() + "," + at.getZ(), wisher.getEntityWorld().getRegistryKey().getValue().toString(), rule.amount());
+                }
                 boolean mobs = rule.act().startsWith("mob_") || rule.act().equals("mobs_ignore");
                 for (String relative : mobs ? Things.family(rule.thing(), wish.text()) : List.of(rule.thing()))
                     state.rules.add(new Rule(id, rule.when(), rule.target(), rule.act(), relative, rule.into(), rule.amount()));

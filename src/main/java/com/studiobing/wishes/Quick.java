@@ -93,7 +93,12 @@ final class Quick {
             m = GONE.matcher(t);
             if (m.matches()) {
                 String thing = m.group("thing") != null ? m.group("thing") : m.group("none"), mob = Things.mob(thing), block = Things.named(thing);
-                return mob != null ? as(text, "remove_mob", thing, mob, "me") : block != null && Things.block(thing) != null ? as(text, "remove_block", thing, Things.one(block), "me") : null;
+                if (mob != null) return as(text, "remove_mob", thing, mob, "me");
+                if (block != null && Things.block(thing) != null) return as(text, "remove_block", thing, Things.one(block), "me");
+                // Diamonds and sticks: things that are only ever items.
+                // "Food" and "money" are whole kinds of things, never one item.
+                String item = thing.matches("(?:the )?(?:food|money|cash|swords?|weapons?|armou?r|tools?|stuff|things|items?|loot|treasure)") ? null : Things.item(thing);
+                return item != null && !TECHNICAL.matcher(item).matches() ? as(text, "remove_item", thing, item, "me") : null;
             }
             m = MOB.matcher(t);
             if (m.matches() && Things.mob(m.group("thing")) != null) return as(text, "change_mob", m.group("thing"), Things.mob(m.group("thing")), "me");
@@ -104,7 +109,7 @@ final class Quick {
                 String thing = m.group("thing"), into = m.group("into"), a = Things.mob(thing), b = Things.mob(into);
                 if (a != null && b != null) return as(text, "change_mob", thing, b, "me");
                 if (a != null || b != null) return null;
-                boolean ground = thing.matches("everything|ground|floor|world|the (?:ground|floor|world)");
+                boolean ground = thing.matches("everything|ground|floor|world|the (?:ground|floor|world)|air(?: blocks?)?");
                 if ((ground || Things.named(thing) != null) && Things.block(into) != null) return as(text, "change_block", into, Things.block(into), "me");
             }
             if (who == null) return null;

@@ -56,7 +56,13 @@ public final class Look {
 
     private static String shape(WishState state, ServerPlayerEntity p) {
         Rule r = rule(p);
-        return r == null ? null : isGrown(r.thing(), p.getScale()) && isOwn(state, r, p.getUuidAsString(), p.getGameProfile().name()) ? FULL : FIGURE;
+        if (r == null) return null;
+        if (!isGrown(r.thing(), p.getScale())) return FIGURE;
+        // Their own wish counts even with somebody else's on top of it, until they ask to be a man again.
+        List<Rule> all = Rules.rules("look").stream().filter(x -> x.hits(p.getUuid())).toList();
+        int since = 0;
+        for (int i = 0; i < all.size(); i++) if (all.get(i).thing().equals("man")) since = i + 1;
+        return all.subList(since, all.size()).stream().anyMatch(x -> x.thing().equals("woman") && isOwn(state, x, p.getUuidAsString(), p.getGameProfile().name())) ? FULL : FIGURE;
     }
 
     /** The whole shape is a woman's: never a girl's, and never on somebody as small as a kid. */

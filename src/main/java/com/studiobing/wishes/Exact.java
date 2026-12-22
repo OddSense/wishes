@@ -73,7 +73,7 @@ final class Exact {
             if (o.matches("me|myself|us")) return o.equals("us") ? "us" : "me";
             if (o.startsWith("every")) return "everyone";
             if (o.contains("friend")) return "friends";
-            if (!isNobody(o) && !o.matches("it|them|him|her|this|that|my|our|the|all|every|a|an|into|back|up|sure|sense|love|gold")) return "another_player";
+            if (!isNobody(o) && !o.matches("it|them|him|her|this|that|my|our|the|all|every|a|an|into|back|up|sure|sense|love|gold|off|on|out|down")) return "another_player";
         }
         if (rest.matches("(?:all )?(?:of )?(?:my |our )?(?:friends?|teammates?|the others)\\b(?!'s? chunk).*|(?:everyone|everybody) else\\b.*")) return rest.matches("my friend [a-z0-9_]{3,16} " + VERB + "\\b.*") && !rest.matches("my friend " + VERB + "\\b.*") ? "another_player" : "friends";
         if (rest.matches("(?:everyone|everybody|all of us|all (?:the )?players|every player|each player|players)\\b.*")) return "everyone";
@@ -135,8 +135,9 @@ final class Exact {
 
         boolean read() {
             // "Rain" and "love" mean different things in names: whoever is only mentioned stays out of it.
-            return nothing() || look() || ticks() || infest() || go() || weather() || size() || safe() || jump() || attributes() || numbers() || ills() || see() || biome() || area() || clear() || structure() || items() || effects()
-                    || crowd() || become() || rain() || drops() || mobs();
+            // Game rules go early: their names are exact, and "the weather cycle was disabled" is no disability.
+            return nothing() || leave() || ground() || look() || gameRules() || ticks() || infest() || go() || weather() || size() || safe() || jump() || attributes() || numbers() || ills() || see() || biome() || area() || clear() || structure() || items() || effects()
+                    || crowd() || become() || rain() || drops() || mobs() || spawn();
         }
 
         // --- Women and men ---
@@ -298,6 +299,36 @@ final class Exact {
         private static final Pattern MOVE = Pattern.compile("(?<![a-z0-9.])(\\d+|a|one|two|three|four|five|six|seven|eight|nine|ten)(?:\\s+more)?\\s+(?:blocks?|meters?|feet|miles?)\\s+(?:to the\\s+|further\\s+|straight\\s+)?(up|higher|above|in the air|in the sky|into the air|off the ground|down|lower|below|under(?:ground)?|deeper|north|south|east|west|forward|ahead|back|away)\\b");
         private static final Pattern MOVED = Pattern.compile("^(?:\\S+(?: \\S+)?) (?:(?:was|were|is|would|could|got|be|to|just|all|always|get|suddenly|had been|instantly|currently)\\s+)*(?:(?:teleport(?:ed)?|tp'?e?d?|sent|moved?|transported|warped|go|went|brought|back|standing|stuck|taken|put|placed|warp|dropped|trapped|lost|live[d]?|hiding|somewhere|spawned)\\s+)*(?:back\\s+)?(?:in|into|inside|at|to|on|onto|near|under|above|over|up|down|in front of|next to|underground|\\d+|a mile|one|two|three|four|five|six|seven|eight|nine|ten)\\b.*");
 
+        /** "Tyler left the game", "my friends got kicked", "I rage quit". */
+        private static final Pattern LEAVE = Pattern.compile("^(?<who>.+?) (?:(?:would|could|will|just|finally|instantly|suddenly|had to|got to) )*(?<how>left|leave|leaves|quit|quits|rage ?quit(?:ted|s)?|disconnected|disconnect|disconnects|logged (?:off|out)|logs? (?:off|out)"
+                + "|(?:got|get|gets|was|were|be|is|are) (?:kicked|booted|disconnected|thrown)(?: out)?)(?<from> (?:out )?(?:of |from )?(?:the |this |my |our )?(?:game|server|match|lobby|minecraft))?(?: (?:right now|now|forever|already|immediately|instantly|please|for good))*[.!]*$");
+
+        boolean leave() {
+            Matcher m = LEAVE.matcher(t);
+            if (!m.matches() || against) return false;
+            String s = m.group("who"), them = Names.SOMEBODY.toLowerCase(Locale.ROOT);
+            String to = s.matches("i|me") ? "me" : s.matches("we|all of us|everyone|everybody|every player|all (?:the )?players") ? "everyone"
+                    : s.matches("(?:all )?(?:of )?(?:my |our )?friends?|everyone else|everybody else|the others") ? "friends" : s.matches("(?:my friend )?" + them) ? "another_player" : null;
+            if (to == null) return false;
+            // "I wish I left" is about something else. Leaving the game has to say so, unless somebody else is going.
+            if (m.group("from") == null && m.group("how").matches("left|leave|leaves|quit|quits") && to.matches("me|everyone")) return false;
+            who = to;
+            return is("player_leaves", "now " + me() + " leave");
+        }
+
+        /** "All the items on the ground were gone": everything lying around, but nothing anyone is holding. */
+        private static final Pattern GROUND_ITEMS = Pattern.compile("\\b(?:(?:dropped|loose|floating) items?|items? (?:that (?:were|are) )?(?:on|lying on|lying around on|all over) the (?:ground|floor)|items? lying (?:around|on the ground|on the floor)"
+                + "|item entit(?:y|ies)|items? (?:that )?(?:people|players|everyone|i|we) dropped|(?:ground|floor) items?)\\b");
+        private static final Pattern CLEARED = Pattern.compile("\\b(?:gone|disappear(?:ed)?|vanish(?:ed)?|despawn(?:ed)?|removed|deleted|cleared|cleaned(?: up)?|went away|(?:did ?n'?t|did not|never) exist(?:ed)?|(?:were|was) no|no more)\\b");
+
+        boolean ground() {
+            if (!GROUND_ITEMS.matcher(t).find() || !CLEARED.matcher(t).find() && !isGone(t)) return false;
+            // Items that never go away are the other way round.
+            if (has(t, "(?:never|did ?n'?t|would ?n'?t|do ?n'?t|wo ?n'?t|could ?n'?t) (?:de)?spawn\\w*|stop(?:ped)? (?:de)?spawning")) return false;
+            who = "everyone";
+            return is("clear_ground", "now E clear_ground");
+        }
+
         boolean go() {
             if (owner == null || against || FIND.matcher(t).find()) return false;
             boolean moved = MOVED.matcher(t).matches() || has(t, "teleport(?:ed)?|tp|warp(?:ed)?");
@@ -327,6 +358,32 @@ final class Exact {
             if (has(t, "(?:at|to|on|near|by) (?:the )?(?:world ?border|edge of the world|end of the world)")) return is("teleport", "now " + me() + " go border");
             if (has(t, "(?:at|to|back at|back to|in) (?:the )?(?:world )?spawn(?:ed|point| point)?") && !has(t, "egg|my friends?")) return is("teleport", "now " + me() + " go spawn");
             return false;
+        }
+
+        /** "The world spawn was here", "spawn was at 100 64 -200", "this was the spawn". Their own bed is another wish. */
+        private static final Pattern SPAWN = Pattern.compile("^(?:(?:the|our) )?(?:new )?(?:world ?|server |game )?spawn(?: ?point)?(?: of the (?:world|server))? (?:(?:was|were|is|would be|could be|got|be|became)(?: (?:moved|changed|set|put))?|moved|changed)(?: (?:to|at))? (?<where>.+)$"
+                + "|^(?:this|here|this spot|this place|where i am)(?: (?:was|is|would be|became))? (?:the )?(?:new )?(?:world ?|server )?spawn(?: ?point)?$|^(?:i|we|you) (?:could )?(?:set|change|move|moved|changed)(?: the)? (?:world ?|server )?spawn(?: ?point)?(?: (?:to|at))? (?<to>.+)$");
+
+        boolean spawn() {
+            Matcher m = SPAWN.matcher(t.replaceFirst("[.!]+$", ""));
+            if (!m.matches() || against) return false;
+            String where = m.group("where") != null ? m.group("where") : m.group("to") != null ? m.group("to") : "here";
+            who = "everyone";
+            Matcher c = COORDS.matcher(where);
+            if (c.find()) {
+                String x = coordinate(c.group(1)), y = c.group(3) == null ? "" : coordinate(c.group(2)), z = coordinate(c.group(3) == null ? c.group(2) : c.group(3));
+                return is("change_spawn", "always E world_spawn at:" + x + "," + y + "," + z);
+            }
+            return where.matches("(?:right )?(?:here|where i am|where i'm standing|where im standing|on me)(?: (?:right )?now)?") && is("change_spawn", "always E world_spawn here");
+        }
+
+        /** Any game rule there is: "keep inventory was on", "there was no mob griefing", "random tick... ", "players sleeping percentage was 0". */
+        boolean gameRules() {
+            String r = WorldRules.read(t.replaceFirst("[.!]+$", ""));
+            if (r == null) return false;
+            who = "everyone";
+            thing = r.split(" ")[3].split(">")[0];
+            return is("game_rule", r);
         }
 
         static String coordinate(String s) {

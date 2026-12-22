@@ -66,7 +66,7 @@ public final class Rules {
         byWhen = whens;
         boolean locked = acts.containsKey("time_day") || acts.containsKey("time_night");
         var rules = server.getOverworld().getGameRules();
-        if (locked == rules.getValue(GameRules.ADVANCE_TIME)) rules.setValue(GameRules.ADVANCE_TIME, !locked, server);
+        WorldRules.apply(server, state, rules, locked);
         time(server, state, rules);
         Mobs.recheckAll(server);
         Owed.recheckAll(server);

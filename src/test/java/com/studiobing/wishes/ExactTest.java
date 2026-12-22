@@ -40,6 +40,27 @@ public class ExactTest {
 
     /** What was said, and what has to come of it. "-" is for the AI. */
     static final String[][] SAID = {
+            // Game rules, any of them, by their names old and new.
+            {"I wish keep inventory was on", "always E game_rule keep_inventory>true"}, {"I wish keepInventory was true", "always E game_rule keep_inventory>true"}, {"I wish I had keep inventory", "always E game_rule keep_inventory>true"},
+            {"I wish keep inventory", "always E game_rule keep_inventory>true"}, {"I wish mob spawning was off", "always E game_rule spawn_mobs>false"}, {"I wish there was no mob griefing", "always E game_rule mob_griefing>false"},
+            {"I wish mob griefing didn't exist", "always E game_rule mob_griefing>false"}, {"I wish the daylight cycle was off", "always E game_rule advance_time>false"}, {"I wish do daylight cycle was false", "always E game_rule advance_time>false"},
+            {"I wish disable raids was on", "always E game_rule raids>false"}, {"I wish players sleeping percentage was 0", "always E game_rule players_sleeping_percentage>0"}, {"I wish the gamerule max entity cramming was 0", "always E game_rule max_entity_cramming>0"},
+            {"I wish fire tick was off", "always E game_rule fire_spread_radius_around_player>0"}, {"I wish I turned off fall damage", "always E game_rule fall_damage>false"}, {"I wish natural regeneration was turned off", "always E game_rule natural_health_regeneration>false"},
+            {"I wish the spawn radius was 0", "always E game_rule respawn_radius>0"}, {"I wish immediate respawn was on", "always E game_rule immediate_respawn>true"}, {"I wish tnt explodes was false", "always E game_rule tnt_explodes>false"},
+            {"I wish the locator bar was gone", "always E game_rule locator_bar>false"}, {"I wish doMobSpawning was false", "always E game_rule spawn_mobs>false"}, {"I wish the weather cycle was disabled", "always E game_rule advance_weather>false"},
+            {"I wish mob griefing wasn't on", "always E game_rule mob_griefing>false"}, {"I wish keep inventory was enabled for everyone", "always E game_rule keep_inventory>true"}, {"I wish phantom spawning was off", "always E game_rule spawn_phantoms>false"}, {"I wish max entity cramming was 99999999999999999999999", "always E game_rule max_entity_cramming>2147483647"}, {"I wish players sleeping percentage was -5", "always E game_rule players_sleeping_percentage>0"},
+            // The world spawn.
+            {"I wish the world spawn was here", "always E world_spawn here"}, {"I wish spawn was right here", "always E world_spawn here"}, {"I wish this was the world spawn", "always E world_spawn here"},
+            {"I wish the spawn point was at 100 64 -200", "always E world_spawn at:100,64,-200"}, {"I wish world spawn was at 500 500", "always E world_spawn at:500,,500"}, {"I wish I could set the world spawn here", "always E world_spawn here"},
+            {"I wish I was at spawn", "now W go spawn"},
+            // Items lying on the ground.
+            {"I wish all the items on the ground were gone", "now E clear_ground"}, {"I wish there were no dropped items", "now E clear_ground"}, {"I wish all dropped items disappeared", "now E clear_ground"},
+            {"I wish every item entity was removed", "now E clear_ground"}, {"I wish dropped items never despawned", "-"},
+            // Leaving the game.
+            {"I wish tyler left the game", "now T leave"}, {"I wish tyler would leave", "now T leave"}, {"I wish my friend got kicked", "now F leave"}, {"I wish my friends left the server", "now F leave"},
+            {"I wish everyone left the game", "now E leave"}, {"I wish I left the game", "now W leave"}, {"I wish I could leave the game", "now W leave"}, {"I wish I rage quit", "now W leave"},
+            {"I wish tyler got kicked from the server", "now T leave"}, {"I wish tyler disconnected", "now T leave"}, {"I wish my friend tyler would just leave the game", "now T leave"}, {"I wish everyone else left", "now F leave"},
+            {"I wish I left", "-"}, {"I wish tyler never left", "-"}, {"I wish creepers would leave", "-"}, {"I wish the zombies left", "-"}, {"I wish tyler left me alone", "-"}, {"I wish tyler didn't leave the game", "-"},
             // Women, and back again.
             {"I wish I was a woman", "always W look woman"}, {"I wish I was a girl", "always W look girl"}, {"i wish i became a woman", "always W look woman"}, {"I wish I turned into a girl", "always W look girl"}, {"I wish I was female", "always W look woman"}, {"I wish I could be a woman", "always W look woman"},
             {"I wish tyler was a woman", "always T look woman"}, {"I wish my friend was a girl", "always F look girl"}, {"I wish everyone was a woman", "always E look woman"}, {"I wish all my friends were women", "always F look woman"}, {"I wish tyler was a lady", "always T look woman"}, {"I wish you turned tyler into a woman", "always T look woman"},
@@ -154,6 +175,13 @@ public class ExactTest {
         System.out.println("@@ " + (SAID.length - problems.size()) + " of " + SAID.length + " read word for word");
         problems.forEach(p -> System.out.println("@@ WORDS " + p));
         assertEquals(List.of(), problems);
+    }
+
+    /** Words that name a game rule but are about something else. */
+    @Test
+    void gameRulesStayInTheirLane() {
+        for (String s : List.of("I wish mob drops were diamonds", "I wish I didn't take fall damage", "I wish I could keep my inventory when I die", "I wish the random tick speed was 100", "I wish I had insomnia",
+                "I wish pvp was a thing between me and tyler only", "I wish block drops were doubled", "I wish my spawn point was my bed")) assertFalse(read(s).contains("game_rule"), s + " => " + read(s));
     }
 
     private static void expect(List<String> problems, String text, String want) {

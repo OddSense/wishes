@@ -143,6 +143,7 @@ public class WishTest {
         SAMPLE.put("hurt_me", wish("hurt_me", "i wish i exploded", "", ""));
         SAMPLE.put("find", wish("find", "i wish i could find a village", "village", "village"));
         SAMPLE.put("for_friend", new Wish("i wish tyler was faster", "fast", "", "", 0, "another_player", List.of()));
+        SAMPLE.put("remove_item", wish("remove_item", "i wish diamonds didn't exist", "diamonds", "diamond"));
         SAMPLE.put("kill_boss", wish("kill_boss", "i wish the dragon was dead", "dragon", "ender dragon"));
     }
 
@@ -150,7 +151,7 @@ public class WishTest {
     private static void readSamples() {
         String[][] all = {{"get_effect", "I wish I had strength 5"}, {"get_attribute", "I wish my step height was 3"}, {"change_area", "I wish this chunk was lava"}, {"remove_biome", "I wish deserts didn't exist"}, {"clear_items", "I wish my inventory was cleared"},
                 {"infest", "I wish every block was infested"}, {"change_time", "I wish the tick rate was 100"}, {"get_ill", "I wish I had asthma"}, {"lose_limb", "I wish I had no arms"}, {"cure", "I wish I didn't have asthma"}, {"normal_size", "I wish I was normal size"},
-                {"change_drops", "I wish sunflowers dropped diamonds"}, {"no_wishes", "I wish I couldn't wish"}, {"get_building", "I wish there was an igloo here"}};
+                {"change_drops", "I wish sunflowers dropped diamonds"}, {"no_wishes", "I wish I couldn't wish"}, {"player_leaves", "I wish Tyler left the game"}, {"game_rule", "I wish keep inventory was on"}, {"change_spawn", "I wish the world spawn was here"}, {"clear_ground", "I wish all the dropped items were gone"}, {"get_building", "I wish there was an igloo here"}};
         for (String[] s : all) {
             Wish w = Exact.read(new Wish(s[1], "something_else", "", "", 0, "me", List.of()));
             if (w == null || !w.kind().equals(s[0])) throw new IllegalStateException(s[1] + " is read as " + w);
@@ -213,6 +214,8 @@ public class WishTest {
                 case "build", "structure_gone" -> Structures.all().contains(name) || name.equals("house");
                 case "clear" -> name.matches("all|armor|hotbar|tools") || Registries.ITEM.containsId(Identifier.ofVanilla(name));
                 case "area" -> name.matches("air|chunk|around|below|block|look") || Registries.BLOCK.containsId(Identifier.ofVanilla(name));
+                case "game_rule" -> WorldRules.rule(name) != null || name.matches("true|false|-?\\d+");
+                case "world_spawn" -> name.matches("here|at:-?\\d+,-?\\d*,-?\\d+");
                 default -> false;
             };
             if (known) continue;
@@ -661,6 +664,13 @@ public class WishTest {
         assertEquals(List.of("now W pour tnt>0 x100"), Granter.grant(ai("i wish 100 tnt spawned", "spawn_mob", "tnt", "tnt", 100, "me")));
         assertEquals(List.of("now W pour tnt>0 x100"), Granter.grant(ai("I wish 100 TNT blocks expodes", "change_mob", "tnt", "tnt", 0, "me")));
         assertEquals(List.of("always E block_becomes #red_flowers>cornflower"), Granter.grant(ai("i wish all red flowers were blue flowers instead", "change_block", "red_dirt", "red_dirt", 0, "me")));
+        // Air can turn into things too. Things turning into air are gone.
+        assertEquals(List.of("always E block_becomes air>water"), Granter.grant(ai("i wish all air was water", "change_block", "air", "water", 0, "me")));
+        assertEquals(List.of("always E block_becomes air>water"), Granter.grant(ai("i wish all the air in the world turned into water", "something_else", "air", "water", 0, "me")));
+        assertEquals(List.of("always E block_becomes end_stone>air"), Granter.grant(ai("i wish all end stone was air", "change_block", "end stone", "air", 0, "me")));
+        assertEquals(List.of(), Granter.grant(ai("i wish my hair was gold", "change_block", "hair", "gold_block", 0, "me")));
+        assertEquals(List.of(), Granter.grant(ai("i wish the air was gone", "remove_block", "air", "air", 0, "me")));
+        assertEquals("I wish all air was water", Sounds.mend("I wish all hair was water"));
         assertEquals(List.of("always E block_becomes red_tulip>pink_tulip"), Granter.grant(ai("i wish all red tulips were pink tulips", "change_block", "red_tulip", "pink_tulip", 0, "me")));
         assertEquals(List.of("always E block_becomes #tulips>pink_tulip"), Granter.grant(ai("i wish for tulips to be pink", "change_block", "tulips", "pink_tulip", 0, "me")));
         assertTrue(Things.sameBlock("#red_flowers", "poppy") && !Things.sameBlock("#red_flowers", "dandelion"));

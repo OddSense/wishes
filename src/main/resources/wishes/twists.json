@@ -480,6 +480,38 @@
   ]
  },
  {
+  "for": "player_leaves",
+  "flags": [],
+  "say": "Somebody had to show them out",
+  "do": [
+   "now W leave"
+  ]
+ },
+ {
+  "for": "player_leaves",
+  "flags": [],
+  "say": "Nobody wanted to stay",
+  "do": [
+   "now F leave"
+  ]
+ },
+ {
+  "for": "player_leaves",
+  "flags": [],
+  "say": "Nobody to talk to now",
+  "do": [
+   "always W muted"
+  ]
+ },
+ {
+  "for": "player_leaves",
+  "flags": [],
+  "say": "Somebody left the door open",
+  "do": [
+   "now W horde zombie x12"
+  ]
+ },
+ {
   "for": "kill_boss",
   "flags": [],
   "say": "Everyone dies in one hit now",
@@ -1701,7 +1733,9 @@
  },
  {
   "for": "change_block",
-  "flags": [],
+  "flags": [
+   "avoidable"
+  ],
   "say": "Never touch the {intos}",
   "do": [
    "touch W explode >{into} x2"
@@ -1709,7 +1743,9 @@
  },
  {
   "for": "change_block",
-  "flags": [],
+  "flags": [
+   "avoidable"
+  ],
   "say": "Careful with the {intos}",
   "do": [
    "touch W hurt >{into} x3"
@@ -2206,6 +2242,118 @@
   "say": "The monsters have time now",
   "do": [
    "night W spawn {monster} x4"
+  ]
+ },
+ {
+  "for": "game_rule",
+  "flags": [],
+  "say": "Health doesn't come back by itself",
+  "do": [
+   "always E game_rule natural_health_regeneration>false"
+  ]
+ },
+ {
+  "for": "game_rule",
+  "flags": [],
+  "say": "Angry mobs go after everyone",
+  "do": [
+   "always E game_rule universal_anger>true"
+  ]
+ },
+ {
+  "for": "game_rule",
+  "flags": [],
+  "say": "Nobody can sleep the night away",
+  "do": [
+   "always E game_rule players_sleeping_percentage>101"
+  ]
+ },
+ {
+  "for": "game_rule",
+  "flags": [],
+  "say": "Respawning is a long walk now",
+  "do": [
+   "always E game_rule respawn_radius>1000"
+  ]
+ },
+ {
+  "for": "game_rule",
+  "flags": [],
+  "say": "Only known recipes can be crafted",
+  "do": [
+   "always E game_rule limited_crafting>true"
+  ]
+ },
+ {
+  "for": "change_spawn",
+  "flags": [],
+  "say": "Spawn got a lot bigger",
+  "do": [
+   "always E game_rule respawn_radius>1000"
+  ]
+ },
+ {
+  "for": "change_spawn",
+  "flags": [],
+  "say": "Beds don't count anymore",
+  "do": [
+   "now E forget_bed"
+  ]
+ },
+ {
+  "for": "change_spawn",
+  "flags": [],
+  "say": "Everyone moved in",
+  "do": [
+   "now E go spawn"
+  ]
+ },
+ {
+  "for": "clear_ground",
+  "flags": [],
+  "say": "The cleanup took the tools too",
+  "do": [
+   "now W clear tools"
+  ]
+ },
+ {
+  "for": "clear_ground",
+  "flags": [],
+  "say": "It's all coming back down",
+  "do": [
+   "minute E pour {junk}>20 x8"
+  ]
+ },
+ {
+  "for": "clear_ground",
+  "flags": [],
+  "say": "Nothing drops for {me} now",
+  "do": [
+   "always W drops_none"
+  ]
+ },
+ {
+  "for": "remove_item",
+  "flags": [],
+  "say": "{Usefuls} went with it",
+  "do": [
+   "always E item_gone {useful}"
+  ]
+ },
+ {
+  "for": "remove_item",
+  "flags": [],
+  "say": "It took something on the way out",
+  "do": [
+   "now W take_best"
+  ]
+ },
+ {
+  "for": "remove_item",
+  "flags": [],
+  "say": "Crafting forgot a few things",
+  "do": [
+   "always E game_rule limited_crafting>true"
   ]
  }
 ]

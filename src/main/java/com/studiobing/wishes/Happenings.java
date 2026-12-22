@@ -204,6 +204,20 @@ public final class Happenings {
             }
             case "build" -> { if (r.thing().equals("house")) build(p, r.wish()); else Structures.build(p, r.thing(), r.wish()); }
             case "kill" -> p.kill(world);
+            case "clear_ground" -> {
+                // Every item lying anywhere loaded, not only around them. Whoever comes second finds nothing left.
+                for (ServerWorld w : world.getServer().getWorlds()) {
+                    List<net.minecraft.entity.ItemEntity> all = new ArrayList<>();
+                    for (Entity e : w.iterateEntities()) if (e instanceof net.minecraft.entity.ItemEntity i && i.isAlive()) all.add(i);
+                    for (var i : all) Kept.drop(w, i, r.wish());
+                }
+            }
+            case "forget_bed" -> p.setSpawnPoint(null, false);
+            case "leave" -> {
+                // A second later, so "Granted" and the price still reach them first. Nothing keeps them out: coming back undoes it.
+                String by = wisher == null || wisher == p ? "Wished away" : "Wished away by " + wisher.getGameProfile().name();
+                Wishes.later(20, () -> { if (!p.isDisconnected()) p.networkHandler.disconnect(Text.literal(by)); });
+            }
             case "kill_friend" -> { ServerPlayerEntity f = friend(p); if (f != null) f.kill(f.getEntityWorld()); }
             case "hurt" -> p.damage(world, world.getDamageSources().magic(), (float) n);
             case "hurt_friend" -> { ServerPlayerEntity f = friend(p); if (f != null) f.damage(f.getEntityWorld(), f.getEntityWorld().getDamageSources().magic(), (float) n); }

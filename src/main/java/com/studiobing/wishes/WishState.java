@@ -57,7 +57,8 @@ public final class WishState extends PersistentState {
             Owed.Debt.CODEC.listOf().optionalFieldOf("owed", List.of()).forGetter(s -> s.owed),
             Codec.BOOL.optionalFieldOf("downsides", true).forGetter(s -> s.downsides),
             Codec.INT.optionalFieldOf("random_ticks", -1).forGetter(s -> s.randomTicks),
-            Codec.INT.optionalFieldOf("format", 0).forGetter(s -> s.format)
+            Codec.INT.optionalFieldOf("format", 0).forGetter(s -> s.format),
+            Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("settings", Map.of()).forGetter(s -> s.settings)
     ).apply(i, WishState::new));
 
     /** A saved-data type needs an upgrader or the game crashes reading it; borrowing one is safe within 1.21.11. */
@@ -81,12 +82,14 @@ public final class WishState extends PersistentState {
     public int randomTicks;
     /** 0 in worlds from before 0.6.0, where prices weren't kept apart from the wishes yet. */
     int format;
+    /** Game rules and the world spawn as they were before a wish changed them, to put back once no wish wants them. */
+    public final Map<String, String> settings;
 
     public WishState() {
-        this(List.of(), List.of(), Map.of(), List.of(), 1, List.of(), List.of(), List.of(), true, -1, 1);
+        this(List.of(), List.of(), Map.of(), List.of(), 1, List.of(), List.of(), List.of(), true, -1, 1, Map.of());
     }
 
-    private WishState(List<Rule> rules, List<Past> wishes, Map<String, Double> grown, List<String> used, int next, List<Taken> taken, List<Given> given, List<Owed.Debt> owed, boolean downsides, int randomTicks, int format) {
+    private WishState(List<Rule> rules, List<Past> wishes, Map<String, Double> grown, List<String> used, int next, List<Taken> taken, List<Given> given, List<Owed.Debt> owed, boolean downsides, int randomTicks, int format, Map<String, String> settings) {
         this.rules = new ArrayList<>(rules);
         this.wishes = new ArrayList<>(wishes);
         this.grown = new HashMap<>(grown);
@@ -98,6 +101,7 @@ public final class WishState extends PersistentState {
         this.downsides = downsides;
         this.randomTicks = randomTicks;
         this.format = format;
+        this.settings = new java.util.LinkedHashMap<>(settings);
     }
 
     /**
