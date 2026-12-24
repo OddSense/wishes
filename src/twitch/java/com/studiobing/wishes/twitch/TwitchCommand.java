@@ -5,17 +5,20 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.studiobing.wishes.WishCommand;
+import net.minecraft.command.CommandSource;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
+
+import java.util.List;
 
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
 /**
  * /twitch &lt;channel&gt; links your own stream, so everyone in a world can stream their own chat into it. /twitch off
- * unlinks it. /twitch wishes sets how many wishes each viewer gets, and only the host or an op may, like the wish
- * settings.
+ * unlinks it. /twitch wishes sets how many wishes each viewer gets, and /twitch moderator add or remove picks who
+ * never runs out; only the host or an op may change those, like the wish settings.
  */
 final class TwitchCommand {
     private TwitchCommand() {}
@@ -32,6 +35,13 @@ final class TwitchCommand {
                 .then(literal("wishes").requires(WishCommand::mayChange)
                         .then(literal("infinite").executes(c -> wishes(c, -1)))
                         .then(argument("each", IntegerArgumentType.integer(1)).executes(c -> wishes(c, IntegerArgumentType.getInteger(c, "each")))))
+                .then(literal("moderator").requires(WishCommand::mayChange).executes(c -> {
+                            c.getSource().sendFeedback(() -> Text.literal(moderators()), false);
+                            return 1;
+                        })
+                        .then(literal("add").then(argument("user", StringArgumentType.greedyString()).executes(c -> moderator(c, true))))
+                        .then(literal("remove").then(argument("user", StringArgumentType.greedyString())
+                                .suggests((c, b) -> CommandSource.suggestMatching(Settings.moderators(), b)).executes(c -> moderator(c, false)))))
                 .then(argument("channel", StringArgumentType.greedyString()).executes(c -> {
                     ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
                     String channel = channel(StringArgumentType.getString(c, "channel"));
@@ -52,6 +62,27 @@ final class TwitchCommand {
         String channel = p == null ? null : Settings.links().get(p.getUuidAsString());
         s.sendFeedback(() -> Text.literal(channel == null ? "Not linked" : "Linked to " + channel), false);
         s.sendFeedback(() -> Text.literal(each(Settings.wishes())), false);
+        s.sendFeedback(() -> Text.literal(moderators()), false);
+        return 1;
+    }
+
+    private static String moderators() {
+        List<String> all = Settings.moderators();
+        return all.isEmpty() ? "No moderators" : "Moderators: " + String.join(", ", all);
+    }
+
+    private static int moderator(CommandContext<ServerCommandSource> c, boolean add) {
+        // A Twitch login is shaped like a channel name: everyone's chat is a channel.
+        String user = channel(StringArgumentType.getString(c, "user"));
+        if (user == null) {
+            c.getSource().sendError(Text.literal("Not a Twitch user"));
+            return 0;
+        }
+        if (!Settings.moderator(user, add)) {
+            c.getSource().sendError(Text.literal(add ? user + " is already a moderator" : user + " isn't a moderator"));
+            return 0;
+        }
+        c.getSource().sendFeedback(() -> Text.literal(add ? user + " gets infinite wishes" : user + " no longer gets infinite wishes"), true);
         return 1;
     }
 

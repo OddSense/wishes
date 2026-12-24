@@ -21,14 +21,18 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  * The Twitch version: the stream's chat makes the wishes instead of the players. Each player links their own channel
  * with /twitch, and any "I wish" in that chat happens to them as if they had said it, "I" and all. Chat is read the
  * way anyone watching reads it, so there's nothing to log in to. Each viewer gets a number of wishes per world
- * (/twitch wishes, 1 to start, up to infinite), and a wish the mod didn't understand doesn't use one up.
+ * (/twitch wishes, 1 to start, up to infinite), and a wish the mod didn't understand doesn't use one up. Moderators
+ * (/twitch moderator) never run out, and still get in line even when it's full.
  *
  * <p>Wishes are taken one at a time, in the order they came in. The AI reads one in a second or so, and a busy chat
  * would bury the game otherwise. Past a full queue, or two minutes of waiting, a wish is dropped.
  */
 public final class Twitch implements ModInitializer {
-    /** One wish from chat, waiting its turn. {@code viewer} is their Twitch id, which stays when they change their name. */
-    record Said(String channel, String viewer, String name, int color, String text, long at) {}
+    /**
+     * One wish from chat, waiting its turn. {@code viewer} is their Twitch id, which stays when they change their
+     * name; {@code login} is the lowercase name moderators are listed by; {@code name} is how chat shows it.
+     */
+    record Said(String channel, String viewer, String login, String name, int color, String text, long at) {}
 
     private static final ConcurrentLinkedQueue<Said> WAITING = new ConcurrentLinkedQueue<>();
     private static final int MOST_WAITING = 30;
@@ -83,13 +87,13 @@ public final class Twitch implements ModInitializer {
     }
 
     /** From a chat thread: somebody in this channel's chat wrote something. */
-    static void chat(String channel, String viewer, String name, String color, String message) {
+    static void chat(String channel, String viewer, String login, String name, String color, String message) {
         String text = net.minecraft.util.StringHelper.stripInvalidChars(message).strip();
         if (text.length() > 256) text = text.substring(0, 256);
-        if (!Wish.isIn(text) || Wish.isSerious(text) || WAITING.size() >= MOST_WAITING) return;
+        if (!Wish.isIn(text) || Wish.isSerious(text) || WAITING.size() >= MOST_WAITING && !Settings.isModerator(login)) return;
         int c = PURPLE;
         if (color != null && color.matches("#[0-9A-Fa-f]{6}")) c = Integer.parseInt(color.substring(1), 16);
-        WAITING.add(new Said(channel, viewer, name, c, text, System.currentTimeMillis()));
+        WAITING.add(new Said(channel, viewer, login, name, c, text, System.currentTimeMillis()));
     }
 
     /** From a chat thread: this channel's chat came or went. Whoever linked it hears about it. */
@@ -118,7 +122,8 @@ public final class Twitch implements ModInitializer {
         if (said == null) return;
         ServerPlayerEntity p = streamer(s, said.channel());
         Viewers viewers = Viewers.of(s);
-        if (p == null || System.currentTimeMillis() - said.at() > TOO_OLD || !viewers.mayWish(said, Settings.wishes())) {
+        boolean left = Settings.isModerator(said.login()) || viewers.mayWish(said, Settings.wishes());
+        if (p == null || System.currentTimeMillis() - said.at() > TOO_OLD || !left) {
             WAITING.poll();
             return;
         }

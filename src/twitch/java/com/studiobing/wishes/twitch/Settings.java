@@ -7,12 +7,15 @@ import net.fabricmc.loader.api.FabricLoader;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
- * config/wishes-twitch.json: which player reads which channel, and how many wishes each viewer gets. Kept outside the
- * world, so a streamer links once and every new world just works.
+ * config/wishes-twitch.json: which player reads which channel, how many wishes each viewer gets, and the moderators,
+ * whose wishes never run out. Kept outside the world, so a streamer links once and every new world just works.
  */
 final class Settings {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("wishes-twitch.json");
@@ -22,6 +25,8 @@ final class Settings {
     private static final class Saved {
         Map<String, String> links = new LinkedHashMap<>();
         int wishes = 1;
+        /** Twitch logins. OddSense's own to start with: a file from before this list gets it too. */
+        List<String> moderators = new ArrayList<>(List.of("odsens"));
     }
 
     private static Saved saved = new Saved();
@@ -34,6 +39,7 @@ final class Settings {
                 Saved read = GSON.fromJson(Files.readString(FILE), Saved.class);
                 if (read != null) {
                     if (read.links == null) read.links = new LinkedHashMap<>();
+                    if (read.moderators == null) read.moderators = new Saved().moderators;
                     saved = read;
                 }
             }
@@ -60,6 +66,21 @@ final class Settings {
         if (channel == null) saved.links.remove(player);
         else saved.links.put(player, channel);
         save();
+    }
+
+    static synchronized List<String> moderators() {
+        return List.copyOf(saved.moderators);
+    }
+
+    static synchronized boolean isModerator(String login) {
+        return saved.moderators.contains(login.toLowerCase(Locale.ROOT));
+    }
+
+    /** Whether it changed anything. */
+    static synchronized boolean moderator(String login, boolean add) {
+        boolean changed = add ? !saved.moderators.contains(login) && saved.moderators.add(login) : saved.moderators.remove(login);
+        if (changed) save();
+        return changed;
     }
 
     static synchronized int wishes() {

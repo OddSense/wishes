@@ -130,7 +130,7 @@ final class TwitchChat {
                 // "/me waves" arrives wrapped as an action.
                 if (text.startsWith("\u0001ACTION ") && text.endsWith("\u0001")) text = text.substring(8, text.length() - 1);
                 String name = tags.getOrDefault("display-name", "");
-                Twitch.chat(channel, tags.getOrDefault("user-id", login), name.isBlank() ? login : name, tags.get("color"), text);
+                Twitch.chat(channel, tags.getOrDefault("user-id", login), login, name.isBlank() ? login : name, tags.get("color"), text);
             }
             default -> { }
         }
