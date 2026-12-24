@@ -132,8 +132,6 @@ public final class Happenings {
             case "give_wish" -> {
                 boolean whole = Belongings.stacks(wish) != null;
                 for (ItemStack s : Things.stacks(wish, world.getRegistryManager())) {
-                    // Dragon mode: "every item" is every item but the way to the End.
-                    if (!whole && Dragon.banned(s)) continue;
                     if (whole) {
                         var inside = s.get(DataComponentTypes.CONTAINER);
                         if (inside != null) for (ItemStack i : inside.iterateNonEmpty()) Kept.gave(p, Traits.id(i), i.getCount(), r.wish());
@@ -314,7 +312,7 @@ public final class Happenings {
     /** Things dropping out of the air around a player: lit TNT, anvils, lightning, arrows, fireballs or any item. */
     private static void pour(Rule r, ServerPlayerEntity p, Wish wish) {
         ServerWorld world = p.getEntityWorld();
-        ItemStack item = Things.isSpecial(r.thing()) ? ItemStack.EMPTY : r.thing().equals("wish") && wish != null ? Things.stacks(wish, world.getRegistryManager()).stream().filter(x -> !Dragon.banned(x)).findFirst().orElse(ItemStack.EMPTY).copyWithCount(1) : new ItemStack(Things.get(r.thing()));
+        ItemStack item = Things.isSpecial(r.thing()) ? ItemStack.EMPTY : r.thing().equals("wish") && wish != null ? Things.stacks(wish, world.getRegistryManager()).getFirst().copyWithCount(1) : new ItemStack(Things.get(r.thing()));
         long all = (long) r.amount();
         if (!item.isEmpty() && r.when().equals("now")) Kept.gave(p, Traits.id(item), (int) Math.min(Integer.MAX_VALUE, all), r.wish());
         Owed.pour(p, r.thing(), item, all, r.into().isEmpty() ? 12 : Integer.parseInt(r.into()), r.wish());

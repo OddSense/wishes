@@ -29,7 +29,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.GlobalPos;
@@ -90,7 +89,6 @@ public final class Wishes implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             Mobs.forget();
             Traits.forget();
-            Dragon.forget();
             Bodies.forget();
             Area.forget();
             Structures.forget();
@@ -232,8 +230,6 @@ public final class Wishes implements ModInitializer {
             if (world != null && grave.pos().getY() > world.getBottomY()) Happenings.move(fresh, world, Vec3d.ofBottomCenter(grave.pos()));
         });
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, from, to) -> {
-            // What everyone's wishes made of the dragon, as they arrive to fight it.
-            if (to.getRegistryKey() == World.END && Dragon.on() && Dragon.summary() != null) player.sendMessage(Text.literal(Dragon.summary()).formatted(Formatting.DARK_PURPLE), false);
             for (Rule r : Rules.rules("place_gone")) {
                 boolean there = r.thing().equals("the_nether") && to.getRegistryKey() == World.NETHER || r.thing().equals("the_end") && to.getRegistryKey() == World.END;
                 if (there) later(1, () -> Happenings.move(player, from, Vec3d.ofBottomCenter(from.getSpawnPoint().globalPos().pos().up())));
@@ -255,7 +251,6 @@ public final class Wishes implements ModInitializer {
         Traits.dissolve(server);
         Traits.vanish(server);
         Mobs.tick(server);
-        Dragon.tick(server);
         Bodies.tick(server);
         Look.tick(server);
         Structures.tick();

@@ -108,8 +108,6 @@ public final class Relations {
      * while wearing a skeleton and it could never fight back.
      */
     public static boolean canAttack(LivingEntity attacker, PlayerEntity player) {
-        // In dragon mode a mob body is no place to hide from the dragon.
-        if (com.studiobing.wishes.Dragon.exempt(attacker)) return true;
         EntityType<?> body = Wearing.typeOf(player);
         if (body == null || Rules.has(player, "hunted")) return true;
         if (attacker.getAttacker() == player) return true;

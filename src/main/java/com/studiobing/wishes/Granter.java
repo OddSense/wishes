@@ -330,13 +330,6 @@ public final class Granter {
             wisher.sendMessage(Text.literal("Nobody else is here"), true);
             return;
         }
-        // Dragon mode: nothing that skips the way to the End, or the fight.
-        String skips = back.isEmpty() && Dragon.on() ? Dragon.refused(wish, grant(wish)) : null;
-        if (skips != null) {
-            Wishes.LOG.info("{} wished \"{}\" ({}), refused in dragon mode: {}", wisher.getGameProfile().name(), wish.words(), wish.kind(), skips);
-            wisher.sendMessage(Text.literal("Can't wish for that"), true);
-            return;
-        }
         int id = state.next++, price = id | Rules.PRICE;
         // Wishing someone dead with nobody else around still kills someone.
         ServerPlayerEntity victim = friend == null ? wisher : friend;
@@ -377,9 +370,6 @@ public final class Granter {
             boolean again = i > 0;
             apply(server, state, id, grant(wish).stream().filter(r -> !again || r.split(" ")[1].equals("T")).toList(), w -> w.equals("T") ? each : who.apply(w), wisher, wish, taken);
         }
-        // The dragon's share, kept even while dragon mode is off, so every wish counts once it's on.
-        List<Rule> share = back.isEmpty() && !wish.kind().equals("nothing") ? Dragon.share(id, wish, grant(wish)) : List.of();
-        state.rules.addAll(share);
         Rules.changed(server, state);
 
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
@@ -388,7 +378,6 @@ public final class Granter {
             p.networkHandler.sendPacket(new TitleS2CPacket(Text.empty()));
             p.getEntityWorld().playSound(null, p.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1, 0.6F);
         }
-        if (Dragon.on() && !share.isEmpty()) Dragon.tell(server, share);
         if (twist == null) return;
         Wishes.later(Rules.ticks(server, BEFORE_TWIST), () -> {
             // Somebody else wished it away before the finger even curled.
@@ -477,6 +466,6 @@ public final class Granter {
 
     /** Whether a rule changes the world rather than a player. */
     static boolean isWorld(Rule r) {
-        return r.act().startsWith("mob_") || Dragon.isDragon(r) || WORLD.contains(r.act());
+        return r.act().startsWith("mob_") || WORLD.contains(r.act());
     }
 }

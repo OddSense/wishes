@@ -78,9 +78,7 @@ public final class Mobs {
             m.discard();
             return;
         }
-        if (m instanceof EnderDragonEntity d) Dragon.apply(d);
-        // In dragon mode the dragon only ever gets what the wishes gave it.
-        if (Dragon.exempt(m)) return;
+        if (m instanceof EnderDragonEntity d) undoDragonMode(d);
         if (Kept.turnBack(world, m)) return;
         // Called up by a wish that has been taken back. A named or tamed one has become somebody's.
         int from = Happenings.madeBy(m);
@@ -159,6 +157,15 @@ public final class Mobs {
         }
     }
 
+    /** What 0.13.0's dragon mode left on a dragon: more health, another size, invisible. */
+    private static void undoDragonMode(EnderDragonEntity d) {
+        float was = d.getMaxHealth();
+        Traits.set(d, EntityAttributes.MAX_HEALTH, "dragon_health", 1);
+        Traits.set(d, EntityAttributes.SCALE, "dragon_size", 1);
+        if (d.getMaxHealth() != was && was > 0) d.setHealth(Math.max(1, d.getHealth() * d.getMaxHealth() / was));
+        if (d.removeCommandTag("wishes_dragon_hidden")) d.setInvisible(false);
+    }
+
     /** Changes something that stays with the mob, and changes it back once the wish is over. */
     private static void flag(MobEntity m, String act, Runnable on, Runnable off) {
         String tag = "wishes_" + act;
@@ -208,7 +215,6 @@ public final class Mobs {
     }
 
     private static void steer(ServerWorld world, MobEntity m, int now) {
-        if (Dragon.exempt(m)) return;
         // Babies grow up, unless somebody wished they didn't.
         if (Rules.mob(m, "mob_baby") != null && m instanceof net.minecraft.entity.passive.PassiveEntity && !m.isBaby()) m.setBaby(true);
         if (Rules.mob(m, "mob_burns") != null) m.setOnFireFor(3);
@@ -299,7 +305,6 @@ public final class Mobs {
 
     /** Whether this mob promised to leave this player alone. */
     public static boolean friendly(Entity mob, Entity player) {
-        if (Dragon.exempt(mob)) return false;
         String id = net.minecraft.registry.Registries.ENTITY_TYPE.getId(mob.getType()).getPath();
         return Rules.rule(player.getUuid(), "mobs_ignore", r -> r.thing().equals("all") || r.thing().equals(id)) != null;
     }

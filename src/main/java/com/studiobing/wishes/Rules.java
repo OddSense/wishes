@@ -22,8 +22,6 @@ public final class Rules {
     /** Marks everything that belongs to a wish's price instead of the wish itself, so the price can be switched off alone. */
     public static final int PRICE = 0x8000;
     private static boolean downsides = true;
-    /** Dragon mode: the dragon gets every wish too, and wishes that skip the game are refused. */
-    private static boolean dragon;
     /** Whether the mod is what set the game's speed, so it knows to set it back. */
     private static boolean timed;
 
@@ -37,19 +35,16 @@ public final class Rules {
     public static void load(MinecraftServer server) {
         WishState state = WishState.of(server);
         state.markPrices();
+        // Dragon mode from 0.13.0 is gone: what it saved for the dragon goes with it.
+        state.rules.removeIf(r -> r.act().startsWith("dragon_"));
         changed(server, state);
     }
 
     public static void unload() {
-        dragon = false;
         byAct = Map.of();
         byWhen = Map.of();
         live = java.util.Set.of();
         timed = false;
-    }
-
-    public static boolean dragon() {
-        return dragon;
     }
 
     /** Whether a wish still counts. Once it doesn't, everything it changed goes back. */
@@ -61,10 +56,8 @@ public final class Rules {
         state.markDirty();
         Map<String, List<Rule>> acts = new HashMap<>(), whens = new HashMap<>();
         downsides = state.downsides;
-        dragon = state.dragon;
         for (Rule r : state.rules) {
             if (!downsides && (r.wish() & PRICE) != 0) continue;
-            if (!dragon && Dragon.isDragon(r)) continue;
             if (r.when().equals("always")) acts.computeIfAbsent(r.act(), k -> new java.util.ArrayList<>()).add(r);
             else whens.computeIfAbsent(r.when(), k -> new java.util.ArrayList<>()).add(r);
         }
@@ -73,7 +66,6 @@ public final class Rules {
         live = on;
         byAct = acts;
         byWhen = whens;
-        Dragon.changed();
         boolean locked = acts.containsKey("time_day") || acts.containsKey("time_night");
         var rules = server.getOverworld().getGameRules();
         WorldRules.apply(server, state, rules, locked);
@@ -138,10 +130,10 @@ public final class Rules {
         return n;
     }
 
-    /** The rule doing {@code act} to this kind of mob, whether it names the mob or says "all". Never the dragon in dragon mode. */
+    /** The rule doing {@code act} to this kind of mob, whether it names the mob or says "all". */
     public static Rule mob(Entity mob, String act) {
         List<Rule> rules = rules(act);
-        if (rules.isEmpty() || Dragon.exempt(mob)) return null;
+        if (rules.isEmpty()) return null;
         String id = Registries.ENTITY_TYPE.getId(mob.getType()).getPath();
         for (Rule r : rules) if (r.thing().equals(id) || r.thing().equals("all")) return r;
         return null;

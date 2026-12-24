@@ -100,8 +100,7 @@ public final class Twists {
             // Only twists about this very wish. 0.2.0 mixed in some that fit any wish, and frogs for pink tulips made no sense to anyone.
             if (!own) continue;
             Twist t = fill(r, scene, random);
-            // A price can't hand out the way to the End either.
-            if (t == null || Dragon.on() && Dragon.refused(scene.wish, t.rules()) != null) continue;
+            if (t == null) continue;
             if (used.contains(t.key + t.rules)) old.add(t);
             else (used.contains(t.key) ? seen : fresh).add(t);
         }
