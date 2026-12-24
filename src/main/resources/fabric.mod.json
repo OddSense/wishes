@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "wishes",
   "version": "${version}",
-  "name": "Wishes",
+  "name": "${name}",
   "description": "",
   "authors": [
     "OddSense"
@@ -11,10 +11,10 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "com.studiobing.wishes.Wishes"
+      "com.studiobing.wishes.Wishes",
+      "${edition}"
     ],
-    "client": [
-      "com.studiobing.wishes.client.Mic",
+    "client": [${voice}
       "com.studiobing.wishes.body.client.BodyClient"
     ]
   },

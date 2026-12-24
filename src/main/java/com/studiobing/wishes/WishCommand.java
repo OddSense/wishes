@@ -18,7 +18,7 @@ import static net.minecraft.server.command.CommandManager.literal;
 public final class WishCommand {
     private WishCommand() {}
 
-    private static boolean mayChange(ServerCommandSource s) {
+    public static boolean mayChange(ServerCommandSource s) {
         return s.getPermissions().hasPermission(new Permission.Level(PermissionLevel.GAMEMASTERS)) || s.getPlayer() != null && s.getServer().isHost(s.getPlayer().getPlayerConfigEntry());
     }
 
@@ -44,6 +44,7 @@ public final class WishCommand {
             state.grown.clear();
             state.used.clear();
             state.owed.clear();
+            Wishes.RESETS.forEach(r -> r.accept(server));
             Rules.changed(server, state);
             c.getSource().sendFeedback(() -> Text.literal("All wishes undone"), true);
             return 1;

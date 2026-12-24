@@ -6,8 +6,15 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 
+// Two versions from one set of code. The normal one: players wish in chat or out loud. The Twitch one
+// (./gradlew build -Ptwitch): the stream's chat wishes, and voice is left out, speech model and all.
+// Each has its own build folder, so neither ever picks up the other's classes.
+def twitch = project.hasProperty('twitch')
+if (twitch) layout.buildDirectory = file('build/twitch')
+sourceSets.main.java.srcDirs += [twitch ? 'src/twitch/java' : 'src/voice/java']
+
 base {
-    archivesName = project.archives_base_name
+    archivesName = twitch ? "${project.archives_base_name}-twitch" : project.archives_base_name
 }
 
 // OddSense's own Disabilities, Phobias, Diseases and Lost Limbs. They ship inside this jar unchanged, so "I wish I was
@@ -29,11 +36,13 @@ dependencies {
 
     // The AI runs inside the game, so its runner ships inside the jar: one build each for Mac, Windows and Linux.
     def runner = "net.ladenthin:llama:${project.llama_version}"
-    for (lib in [runner, "${runner}:metal-macos-aarch64", "${runner}:cpu-windows-x86-64", "${runner}:cpu-linux-x86-64",
-                 "io.github.givimad:whisper-jni:${project.whisper_version}",
+    def libs = [runner, "${runner}:metal-macos-aarch64", "${runner}:cpu-windows-x86-64", "${runner}:cpu-linux-x86-64",
                  "com.fasterxml.jackson.core:jackson-databind:${project.jackson_version}",
                  "com.fasterxml.jackson.core:jackson-core:${project.jackson_version}",
-                 "com.fasterxml.jackson.core:jackson-annotations:${project.jackson_annotations_version}"]) {
+                 "com.fasterxml.jackson.core:jackson-annotations:${project.jackson_annotations_version}"]
+    // Hearing spoken wishes. The Twitch version has no use for it.
+    if (!twitch) libs += "io.github.givimad:whisper-jni:${project.whisper_version}"
+    for (lib in libs) {
         implementation(lib) { transitive = false }
         include(lib) { transitive = false }
     }
@@ -48,9 +57,13 @@ jar {
 }
 
 processResources {
-    inputs.property "version", project.version
+    def values = ["version": project.version,
+                  "name": twitch ? "Wishes Twitch Edition" : "Wishes",
+                  "edition": twitch ? "com.studiobing.wishes.twitch.Twitch" : "com.studiobing.wishes.Voice",
+                  "voice": twitch ? "" : '\n      "com.studiobing.wishes.client.Mic",']
+    inputs.properties values
     filesMatching("fabric.mod.json") {
-        expand "version": project.version
+        expand values
     }
 }
 

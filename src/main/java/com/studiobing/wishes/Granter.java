@@ -266,8 +266,19 @@ public final class Granter {
 
     /** Runs on the server thread once the wish has been read. */
     public static void fulfil(MinecraftServer server, UUID wisherId, Wish said) {
+        fulfil(server, wisherId, said, null);
+    }
+
+    /** Whether to show "Granted" to whoever wished. The Twitch version shows the wish in chat instead. */
+    public static boolean showGranted = true;
+
+    /**
+     * Grants a wish made for this player. {@code by} is whoever really made it, when that's not the player: a viewer
+     * in the Twitch version. Whether it was granted.
+     */
+    public static boolean fulfil(MinecraftServer server, UUID wisherId, Wish said, String by) {
         ServerPlayerEntity wisher = server.getPlayerManager().getPlayer(wisherId);
-        if (wisher == null) return;
+        if (wisher == null) return false;
         WishState state = WishState.of(server);
         List<ServerPlayerEntity> friends = new ArrayList<>(server.getPlayerManager().getPlayerList());
         friends.remove(wisher);
@@ -277,7 +288,7 @@ public final class Granter {
         // A name nobody here has. With only one other player it can't be anybody else.
         if (named == null && friends.size() > 1 && said.who().equals("another_player") && Names.isAboutSomebody(said.text())) {
             wisher.sendMessage(Text.literal("Player not found"), true);
-            return;
+            return false;
         }
         // "This biome" is wherever they're standing.
         if (read.rules().equals(List.of("always E biome_gone here"))) read = read.with(List.of("always E biome_gone " + Biomes.id(wisher.getEntityWorld().getBiome(wisher.getBlockPos()))));
@@ -296,7 +307,7 @@ public final class Granter {
             List<Rule> theirs = server.getPlayerManager().getPlayerList().stream().filter(p -> them.contains(p.getUuid())).flatMap(p -> Look.changes(p).stream()).distinct().toList();
             if (theirs.isEmpty()) {
                 wisher.sendMessage(Text.literal("Nothing to undo"), true);
-                return;
+                return false;
             }
             // The wishes that did it go, price and all, unless they're still about somebody else: then only these change back.
             String who = read.rules().getFirst().split(" ")[1];
@@ -309,7 +320,7 @@ public final class Granter {
             back = Undo.wanted(state, new Wish(read.text(), "something_else", "", "", 0, read.who(), read.finePrint()).naming(read.said()));
             if (back.isEmpty()) {
                 wisher.sendMessage(Text.literal("Nothing to cure"), true);
-                return;
+                return false;
             }
         }
         // "I wish I was next to Tyler": only the server knows that Tyler is somebody.
@@ -317,18 +328,18 @@ public final class Granter {
         Wish wish = back.isEmpty() ? toFriend ? new Wish(read.text(), "teleport", "friend", "", 0, read.who(), read.finePrint()).naming(read.said()) : read : new Wish(read.text(), "undo", "", "", 0, "me", read.finePrint()).naming(read.said());
         if (back.isEmpty() && Undo.isUndo(wish)) {
             wisher.sendMessage(Text.literal("Nothing to undo"), true);
-            return;
+            return false;
         }
 
         ServerPlayerEntity friend = named != null ? named : friends.isEmpty() ? null : friends.get(wisher.getRandom().nextInt(friends.size()));
         if (back.isEmpty() && grant(wish).isEmpty() && !wish.kind().equals("more_wishes")) {
             // Better no wish than a wrong one.
             if (Wish.isIn(wish.text())) wisher.sendMessage(Text.literal("Wish not understood"), true);
-            return;
+            return false;
         }
         if (friend == null && ("friend".equals(place(wish)) && !exact || wish.who().equals("another_player") || wish.who().equals("friends")) && !wish.kind().equals("player_dies") && !Undo.isUndo(wish)) {
             wisher.sendMessage(Text.literal("Nobody else is here"), true);
-            return;
+            return false;
         }
         int id = state.next++, price = id | Rules.PRICE;
         // Wishing someone dead with nobody else around still kills someone.
@@ -348,8 +359,9 @@ public final class Granter {
             state.used.add(twist.key());
             state.used.add(twist.key() + twist.rules());
         }
-        state.wishes.add(new WishState.Past(id, scene.me(), wish.words(), twist == null ? "" : twist.line(), wish.kind(), false));
-        Wishes.LOG.info("{} wished \"{}\" ({}) and got: {} for {} {}", scene.me(), wish.words(), wish.kind(), back.isEmpty() ? grant(wish) : back, twist == null ? "nothing" : twist.line(), twist == null ? "" : twist.rules());
+        String maker = by != null ? by : scene.me();
+        state.wishes.add(new WishState.Past(id, maker, wish.words(), twist == null ? "" : twist.line(), wish.kind(), false));
+        Wishes.LOG.info("{} wished \"{}\" ({}) and got: {} for {} {}", by != null ? by + " (for " + scene.me() + ")" : maker, wish.words(), wish.kind(), back.isEmpty() ? grant(wish) : back, twist == null ? "nothing" : twist.line(), twist == null ? "" : twist.rules());
 
         List<Rule> taken = back.isEmpty() ? List.of() : Undo.undo(server, state, back);
         java.util.Set<String> ends = ends(wish);
@@ -372,13 +384,16 @@ public final class Granter {
         }
         Rules.changed(server, state);
 
+        // "Granted" is for whoever wished. Everyone hears it.
+        if (showGranted) {
+            wisher.networkHandler.sendPacket(new TitleFadeS2CPacket(5, 30, 10));
+            wisher.networkHandler.sendPacket(new SubtitleS2CPacket(Text.literal("Granted").formatted(Formatting.GOLD)));
+            wisher.networkHandler.sendPacket(new TitleS2CPacket(Text.empty()));
+        }
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-            p.networkHandler.sendPacket(new TitleFadeS2CPacket(5, 30, 10));
-            p.networkHandler.sendPacket(new SubtitleS2CPacket(Text.literal("Granted").formatted(Formatting.GOLD)));
-            p.networkHandler.sendPacket(new TitleS2CPacket(Text.empty()));
             p.getEntityWorld().playSound(null, p.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1, 0.6F);
         }
-        if (twist == null) return;
+        if (twist == null) return true;
         Wishes.later(Rules.ticks(server, BEFORE_TWIST), () -> {
             // Somebody else wished it away before the finger even curled.
             if (!Rules.live(price)) return;
@@ -391,6 +406,7 @@ public final class Granter {
             }
             server.getPlayerManager().broadcast(Text.literal(twist.line()).formatted(Formatting.DARK_RED, Formatting.ITALIC), false);
         });
+        return true;
     }
 
     /** Whoever these rules are for, which isn't always whoever made the wish. */

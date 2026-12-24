@@ -44,7 +44,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Anyone who says "I wish" in chat gets it. Everything is decided on the host's side. Friends need the mod too: the
+ * Anyone who says "I wish" in chat gets it (in the Twitch version, anyone in the stream's chat). Everything is decided on the host's side. Friends need the mod too: the
  * diseases, disabilities and phobias inside it bring things of their own that a normal game can't show.
  */
 public final class Wishes implements ModInitializer {
@@ -64,6 +64,16 @@ public final class Wishes implements ModInitializer {
 
     public static Identifier id(String path) {
         return Identifier.of(ID, path);
+    }
+
+    /** False in the Twitch version: there only the chat on the stream makes wishes. */
+    public static boolean playersWish = true;
+    /** Things to clear when every wish is undone, like how many wishes each viewer has used. */
+    public static final List<java.util.function.Consumer<MinecraftServer>> RESETS = new ArrayList<>();
+
+    /** Whether a player made a wish a moment ago, so one that was also heard isn't made twice. */
+    static boolean resting(ServerPlayerEntity p) {
+        return RESTED.getOrDefault(p.getUuid(), 0L) > System.currentTimeMillis();
     }
 
     /** Runs something on the server thread in this many ticks. */
@@ -108,16 +118,7 @@ public final class Wishes implements ModInitializer {
         });
 
         // --- Listening ---
-        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playC2S().register(Heard.ID, Heard.CODEC);
-        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(Heard.ID, (heard, context) -> {
-            ServerPlayerEntity p = context.player();
-            String text = net.minecraft.util.StringHelper.stripInvalidChars(heard.text()).strip();
-            if (!Wish.isIn(text) || RESTED.getOrDefault(p.getUuid(), 0L) > System.currentTimeMillis()) return;
-            // It looks like their chat but goes out as a server message. Player chat has to be signed by the player's own
-            // game, and everybody else's game shows "Chat validation error" for one that isn't.
-            if (heard.show() && !Rules.has(p, "muted")) context.server().getPlayerManager().broadcast(Text.translatable("chat.type.text", p.getDisplayName(), Text.literal(text)), false);
-            heard(p, text);
-        });
+        // Spoken wishes come in through Voice, which only the normal version has.
         ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) -> {
             String text = message.getContent().getString();
             boolean muted = Rules.has(sender, "muted");
@@ -278,12 +279,35 @@ public final class Wishes implements ModInitializer {
         }
     }
 
+    /**
+     * A wish somebody else made for this player, like a viewer in the Twitch version: "I" is the player. Read and
+     * granted like their own, and {@code done} hears whether it was granted. False if it needs the AI and the AI isn't
+     * ready yet, so it can wait its turn.
+     */
+    public static boolean wishFor(ServerPlayerEntity p, String text, String by, java.util.function.Consumer<Boolean> done) {
+        MinecraftServer server = p.getEntityWorld().getServer();
+        Names.Said said = Names.find(Wish.tidy(text), p.getGameProfile().name(), server.getPlayerManager().getPlayerList().stream().filter(o -> o != p).map(o -> o.getGameProfile().name()).toList());
+        String clean = said.plain();
+        Wish plain = Wish.plain(clean);
+        if (plain == null && !Brain.ready()) return false;
+        UUID who = p.getUuid();
+        for (ServerPlayerEntity o : server.getPlayerManager().getPlayerList()) {
+            o.getEntityWorld().playSound(null, o.getBlockPos(), SoundEvents.ENTITY_WARDEN_HEARTBEAT, SoundCategory.PLAYERS, 1.5F, 0.6F);
+        }
+        if (plain != null) {
+            later(1, () -> done.accept(Granter.fulfil(server, who, plain.naming(said), by)));
+            return true;
+        }
+        Brain.read(clean).whenComplete((wish, failed) -> server.execute(() -> done.accept(wish != null && Granter.fulfil(server, who, wish.naming(said), by))));
+        return true;
+    }
+
     /** Someone said something. If it's a wish, the mod takes it. */
     public static void heard(ServerPlayerEntity p, String text) {
         Happenings.fire("chat", p, null, null);
         MobEntity voice = Bodies.voice(p);
         if (voice != null) voice.playAmbientSound();
-        if (!Wish.isIn(text) && !Rules.has(p, "all_wishes") || Wish.isSerious(text)) return;
+        if (!playersWish || !Wish.isIn(text) && !Rules.has(p, "all_wishes") || Wish.isSerious(text)) return;
         if (Rules.has(p, "no_wishes")) {
             p.sendMessage(Text.literal("Can't wish"), true);
             return;
